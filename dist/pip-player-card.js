@@ -4,8 +4,8 @@
 (() => {
 const TAG = 'pip-player-card';
 if (customElements.get(TAG)) return;
-const VERSION = '1.11.4';
-const BUILD = ''; // shown beside the version while testing; empty for a release
+const VERSION = '1.11.5';
+const BUILD = 'test 1'; // shown beside the version while testing; empty for a release
 
 const P = {
 play: 'M8 5v14l11-7z',
@@ -38,6 +38,7 @@ discord: 'https://discord.com/users/1346380954897354782',
 };
 // version history, newest first - add an entry with every new version
 const CHANGES = [
+['1.11.5','29 Nov 2026',['This device stays the same speaker, with the same name and volume, after the app\'s cache is cleared. Pip Player also goes back to the speaker you last picked, instead of the dashboard\'s start speaker.','Spotify can only play on one speaker at a time. Pip Player now frees it from a speaker that is paused or stopped, and if Spotify is playing on another speaker it asks straight away, instead of waiting.','Pressing play again while music is starting no longer queues up extra requests.','Move it here now works when this speaker had a song paused.','This device no longer pauses and restarts over and over when the phone\'s sound keeps changing.']],
 ['1.11.4','27 Nov 2026',['This device: no more kick at the start of each song. The phone\'s sound now keeps running between songs instead of stopping and restarting, and each song is given a little more time to arrive.','This device: fixed songs sometimes having no sound after skipping.']],
 ['1.11.3','27 Nov 2026',['This device: updated its sound engine to the latest Sendspin (6.1.0), which Music Assistant now expects. Cleaner sound, with fewer timing corrections and jumps.']],
 ['1.11.2','26 Nov 2026',['Pressing next or previous while music is playing now goes straight to that song and keeps playing, with no mute or pause.','When the music is paused, skipping still gets the song ready without playing it.']],
@@ -90,6 +91,8 @@ st: 'off', err: '', player: null, entity: null, hass: null, cfg: {}, cards: new 
 // hold = paused while a new sound output (headphones, AirPods…) gets ready, ctxRun = sound engine running last check
 el: null, ctx: null, mon: null, wasOn: false, wasStream: false, syncAt: 0, dropAt: 0, wasPlaying: false, nudgeAt: 0, lat: null, latNew: null, hold: null, ctxRun: false, mode: null, hooked: false, conns: new WeakSet(), logq: [], logBusy: false,
 };
+// when each Music Assistant speaker was last seen playing (shared by every Pip Player on the page)
+const PIPSEEN = {};
 // phones and tablets play through an <audio> element, as Music Assistant's web player does there
 const DEV_MOBILE = /Android|iPad|iPhone|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const devLs = (k, v) => {
@@ -105,6 +108,56 @@ return undefined;
 const devStorage = {
 getItem: (k) => { try { return localStorage.getItem('pip-player-sendspin:' + k); } catch (e) { return null; } },
 setItem: (k, v) => { try { localStorage.setItem('pip-player-sendspin:' + k, v); } catch (e) { /* ignore */ } },
+};
+// This device's details are also kept against the Home Assistant user (frontend user data), one
+// short list per kind of device (iPhone, iPad...). "Reset frontend cache" in the app, or the app
+// moving to another address, empties the phone's own storage: Pip Player then carries on as the
+// same speaker (same name, volume and Music Assistant settings) instead of adding a new one.
+const DEV_SK = 'sendspin-identity-sk';
+const DEV_UD = 'pip-player-this-device';
+const devUdGet = () => DEV.hass.callWS({ type: 'frontend/get_user_data', key: DEV_UD })
+.then((r) => (r && r.value && typeof r.value === 'object' && !Array.isArray(r.value) ? r.value : {}));
+const devLive = (e) => { const s = e && DEV.hass && DEV.hass.states[e]; return !!s && s.state !== 'unavailable'; };
+const devRecs = (all) => ((all && Array.isArray(all[devKind()])) ? all[devKind()] : []).filter((r) => r && typeof r.sk === 'string' && r.sk);
+// before the player is made: if the phone has forgotten its key, take back the one it used before.
+// A speaker that is online right now belongs to another device of the same kind, so it is left alone.
+const devRestore = async () => {
+if (DEV.ud !== undefined) return;
+let all = null;
+try { all = await devUdGet(); } catch (e) { all = null; }
+DEV.ud = all;
+if (!all || devStorage.getItem(DEV_SK)) return;
+const list = devRecs(all).sort((x, y) => (y.at || 0) - (x.at || 0));
+if (!list.length) return;
+let pick = null;
+for (let i = 0; i < 9 && !pick; i++) {
+pick = list.find((r) => !devLive(r.entity)) || null;
+if (!pick && i < 8) await new Promise((res) => setTimeout(res, 1000));
+}
+if (!pick) { devLog('last speaker is in use on another ' + devKind() + ', adding a new one'); return; }
+devStorage.setItem(DEV_SK, pick.sk);
+if (pick.name) devLs('name', pick.name);
+if (pick.entity) { devLs('entity', pick.entity); DEV.entity = pick.entity; }
+if (Number(pick.vol) > 0 && Number(pick.vol) <= 100) devLs('vol', Number(pick.vol));
+devLog('carried on as ' + (pick.name || 'the same speaker'));
+};
+// keep the record up to date (read first, so other kinds of device saved meanwhile are kept)
+const devSave = () => {
+if (!DEV.ud || !DEV.hass) return;
+clearTimeout(DEV.saveT);
+DEV.saveT = setTimeout(() => {
+const sk = devStorage.getItem(DEV_SK);
+if (!sk) return;
+const rec = { sk, name: devLs('name') || '', entity: DEV.entity || devLs('entity') || '', vol: Number(devLs('vol')) || 0, at: Date.now() };
+devUdGet().then((all) => {
+const kind = devKind();
+const old = devRecs(all).find((r) => r.sk === sk);
+if (old && old.name === rec.name && old.entity === rec.entity && old.vol === rec.vol && rec.at - (old.at || 0) < 86400000) { DEV.ud = all; return null; }
+const next = Object.assign({}, all, { [kind]: [rec].concat(devRecs(all).filter((r) => r.sk !== sk)).slice(0, 4) });
+DEV.ud = next;
+return DEV.hass.callWS({ type: 'frontend/set_user_data', key: DEV_UD, value: next });
+}).catch(() => { /* kept on the phone */ });
+}, 1500);
 };
 const devKind = () => {
 const ua = navigator.userAgent || '';
@@ -205,8 +258,12 @@ const devPrepare = () => {
 if (DEV.prep) return DEV.prep;
 DEV.prep = (async () => {
 const lib = await devLib();
-if (DEV.cfg.sendspin_url) DEV.base = String(DEV.cfg.sendspin_url);
-else { const iu = await devInfo(); await devSession(); DEV.base = location.origin + iu; }
+let base;
+if (DEV.cfg.sendspin_url) base = String(DEV.cfg.sendspin_url);
+else { const iu = await devInfo(); await devSession(); base = location.origin + iu; }
+// the player is only made once DEV.base is set, so the old key must be back in place first
+await devRestore();
+DEV.base = base;
 return lib;
 })().catch((e) => { DEV.prep = null; DEV.failAt = Date.now(); throw e; });
 return DEV.prep;
@@ -219,17 +276,22 @@ const name = devName();
 const t0 = Date.now();
 const look = () => {
 const h = DEV.hass;
-const hit = h && Object.values(h.entities || {}).find((e) => {
+const hits = h ? Object.values(h.entities || {}).filter((e) => {
 if (e.platform !== 'music_assistant' || !e.entity_id.startsWith('media_player.')) return false;
 const d = h.devices && h.devices[e.device_id];
 const st = h.states[e.entity_id];
 return (d && (d.name_by_user || d.name) === name) || (st && st.attributes.friendly_name === name);
-});
+}) : [];
+// an old, offline speaker can have the same name: take the one that is online now
+const saved = devLs('entity');
+const hit = hits.find((e) => devLive(e.entity_id) && e.entity_id === saved) || hits.find((e) => devLive(e.entity_id))
+|| (Date.now() - t0 > 10000 ? (hits.find((e) => e.entity_id === saved) || hits[0]) : null);
 if (hit) {
 DEV.finding = false;
 DEV.entity = hit.entity_id;
 devLs('entity', hit.entity_id);
 devSet(DEV.st, DEV.err);
+devSave();
 return;
 }
 if (Date.now() - t0 < 30000 && DEV.player) setTimeout(look, 600);
@@ -329,9 +391,28 @@ if (a && a.paused && (a.srcObject || a.src)) a.play().catch((e) => devLog('phone
 // The sound output changed while music was playing: headphones or earbuds in or out, AirPods
 // connecting, a call. The phone stops its sound engine (or the sound) for the switch, and music
 // carried on through that stutters. So: pause, wait for the new output to be ready, carry on.
-const devHold = (why) => {
+const devHold = (why, phone) => {
 const p = DEV.player;
 if (DEV.hold || !p || !p.isPlaying) return;
+const now = Date.now();
+DEV.holds = (DEV.holds || []).filter((t) => now - t < 60000);
+// At most once in 20 seconds and twice a minute. An output that keeps changing, or a phone that
+// keeps stopping the sound, must not turn into the music stopping and starting over and over.
+if (now - (DEV.holdEnd || 0) < 20000 || DEV.holds.length >= 2) {
+if (phone) {
+// the phone has stopped the sound again: pause until play is pressed, as a phone does
+devLog('phone stopped the sound again (' + why + '), pausing until play is pressed');
+if (now - (DEV.capAt || 0) < 3000) return;
+DEV.capAt = now;
+devCall('media_pause');
+DEV.cards.forEach((cd) => { try { cd._toast('Press play to carry on', 4000); } catch (e) { /* ignore */ } });
+} else {
+devLog('sound output changed again (' + why + '), carrying on');
+devSound();
+}
+return;
+}
+DEV.holds.push(now);
 devLog('sound output changed (' + why + '), pausing');
 DEV.hold = { at: Date.now(), last: Date.now(), tried: 0 };
 devMute(true);
@@ -364,7 +445,7 @@ const p = DEV.player;
 if (Date.now() - (DEV.selfPause || 0) < 1500) { devLog('sound paused (music stopped)'); return; }
 const playing = !!(p && p.isConnected && p.isPlaying);
 devLog('sound paused' + (playing ? ' by the phone' : ''));
-if (playing) devHold('the phone stopped the sound');
+if (playing) devHold('the phone stopped the sound', true);
 };
 const devRoute = (c, p) => {
 if (!c) return;
@@ -387,6 +468,7 @@ if (a && a.paused && (a.srcObject || a.src)) a.play().catch(() => { /* next try 
 }
 if (now - h.at > 10000) {
 DEV.hold = null;
+DEV.holdEnd = now;
 devLog('needs a tap');
 devMute(false);
 DEV.cards.forEach((cd) => { try { cd._toast('Press play to carry on', 4000); } catch (e) { /* ignore */ } });
@@ -396,6 +478,7 @@ h.last = now;
 h.slow = true;
 } else if (now - h.last > (h.slow ? 1500 : 400)) {
 DEV.hold = null;
+DEV.holdEnd = now;
 devLog('new output ready (' + Math.round(lat * 1000) + ' ms), carrying on');
 DEV.unmute = Date.now();
 devCall('media_play');
@@ -476,7 +559,12 @@ const p = DEV.player;
 if (!p) return;
 const on = p.isConnected;
 // remember the volume for next time
-if (on && typeof p.volume === 'number' && p.volume !== DEV.vol) { DEV.vol = p.volume; devLs('vol', p.volume); }
+if (on && typeof p.volume === 'number' && p.volume !== DEV.vol) {
+const first = DEV.vol === undefined;
+DEV.vol = p.volume;
+devLs('vol', p.volume);
+if (!first && DEV.entity) { clearTimeout(DEV.volT); DEV.volT = setTimeout(devSave, 10000); }
+}
 if (on !== DEV.wasOn) { DEV.wasOn = on; if (on) devLog('link up'); else devDropped(); }
 const c = devCtx();
 if (c && c !== DEV.ctx) {
@@ -813,6 +901,8 @@ DEV.hass = h;
 devConn(h);
 if (!DEV.entity) { const saved = devLs('entity'); if (saved && h.states[saved]) DEV.entity = saved; }
 this._loadPrefs();
+const now = Date.now();
+try { this._maIds().forEach((x) => { if ((!old || old.states[x] !== h.states[x]) && this._live(h.states[x])) PIPSEEN[x] = now; }); } catch (e) { /* ignore */ }
 if (!this._built) { this._build(); this._render(); return; }
 if (!old) { this._render(); return; }
 const ids = this._playerIds();
@@ -890,6 +980,9 @@ const v = r && r.value;
 if (!v || typeof v !== 'object') return;
 this._prefs = this._prefsDirty ? Object.assign({}, v, this._prefs) : Object.assign({}, v);
 this._ls('prefs', this._prefs);
+// nothing picked on this device yet (cache cleared): go back to the speaker saved to the login
+const sp = this._prefs[this._spkKey()];
+if (!this._picked && sp) { this._choice = null; this._ls('player', sp); }
 this._render();
 }).catch(() => { /* older HA: local copy only */ });
 }
@@ -921,9 +1014,14 @@ if (devCan(h, this._config)) out.unshift({ entity: DEV_ID, dev: true, st: own ? 
 return out;
 }
 // this._choice is what was picked (a speaker, or DEV_ID); this._player is the speaker it plays on
+// the speaker last picked is also saved to the login, per kind of device, so clearing the app's
+// cache doesn't send Pip Player back to the dashboard's start speaker
+_spkKey() { return 'speaker@' + devKind(); }
 _current() {
 const ps = this._players();
-let e = this._choice || this._ls('player') || this._config.default_player;
+let e = this._choice;
+if (!e) { e = this._ls('player') || this._pref(this._spkKey()); this._picked = !!e; }
+if (!e) e = this._config.default_player;
 if (e === 'this_device') e = DEV_ID;
 // nothing picked on this device yet: play on the device itself
 if (!e && ps.some((p) => p.dev)) e = DEV_ID;
@@ -1084,30 +1182,85 @@ if (DEV.st === 'connecting') return 'Connecting this device…';
 if (DEV.st === 'error') return DEV.err || 'Couldn’t connect';
 return 'Choose some music to start';
 }
-_svc(domain, service, data = {}, entity, retry) {
+// play_media, play, play/pause from stopped and moving music here all start a new stream
+_isStart(domain, service, data, st) {
+if (domain === 'music_assistant') return service === 'transfer_queue' || (service === 'play_media' && (data || {}).enqueue !== 'add');
+if (domain !== 'media_player') return false;
+return service === 'media_play' || (service === 'media_play_pause' && !this._live(st));
+}
+// the music service of what is about to start, '' when it can't be told (library items)
+_startProv(domain, service, data, st) {
+if (service === 'transfer_queue') { const s = this._hass.states[(data || {}).source_player]; return s ? this._provOf(s.attributes.media_content_id) : ''; }
+if (service === 'play_media') return this._provOf((data || {}).media_id);
+return st ? this._provOf(st.attributes.media_content_id) : '';
+}
+_svc(domain, service, data = {}, entity, retry, opt = {}) {
 if (this._blocked()) { this._held(); return Promise.resolve(false); }
+const start = !opt.inner && this._isStart(domain, service, data, entity ? this._hass.states[entity] : this._state());
+if (start) {
+// one start at a time: Music Assistant takes each request in turn, so extra presses while
+// one is still starting would only queue up behind it (each can wait 15 seconds for Spotify)
+if (this._starting && Date.now() - this._starting < 25000) { this._toast('Starting… please wait', 1500); return Promise.resolve(false); }
+this._starting = Date.now();
+const done = (r) => { this._starting = 0; clearTimeout(this._slowT); this._toastOff('Starting…'); return r; };
+this._slowT = setTimeout(() => { if (this._starting) this._toast('Starting…', 20000); }, 1500);
+return this._svc(domain, service, data, entity, retry, Object.assign({}, opt, { inner: true })).then(done, (e) => { done(); throw e; });
+}
 // This device: connect it first (the tap that got here also unlocks its sound)
 if (!entity && this._isDev() && !this._ok(this._state())) {
 this._toast('Connecting this device…', 2500);
 return devReady().then((ok) => {
 if (!ok) { this._toast(DEV.err || 'Couldn’t connect this device', 3000); return false; }
 this._player = DEV.entity;
-return this._svc(domain, service, data, DEV.entity, retry);
+return this._svc(domain, service, data, DEV.entity, retry, opt);
 });
 }
 const e = entity || this._player;
 const st = e && this._hass.states[e];
 if (!this._ok(st)) { this._toast(this._offMsg()); return Promise.resolve(false); }
+const again = retry || (() => this._svc(domain, service === 'media_play_pause' ? 'media_play' : service, data, e));
+const go = async () => {
+if (opt.inner && !opt.tried && this._isStart(domain, service, data, st)) {
+// before starting: free Spotify (or another one-at-a-time service) from speakers that are
+// stopped part way, and say straight away if it is playing on another speaker
+const prov = this._startProv(domain, service, data, st);
+const sure = prov && prov !== 'library';
+const src = service === 'transfer_queue' ? this._hass.states[(data || {}).source_player] : st;
+const radio = service === 'play_media' ? /:\/\/radio\/|radiobrowser/i.test(String((data || {}).media_id || '')) : !!src && isRadio(src.attributes);
+for (const p of radio ? [] : sure ? [prov] : this._oneProvs()) {
+if (!this._oneAtATime(p)) continue;
+const hd = this._holders(p, e);
+if (sure && hd.live.length && retry !== null && service !== 'transfer_queue' && Date.now() - (this._forced || 0) > 3000) { this._busyShow(this._provName(p), e, again, hd.live[0]); return false; }
+const recent = hd.idle.filter((x) => Date.now() - (PIPSEEN[x] || 0) < 12 * 3600000);
+if (recent.length) await this._freeUp(recent);
+}
+}
 // false = Pip Player shows its own message instead of Home Assistant's grey error bar
-return this._hass.callService(domain, service, data, { entity_id: e }, false)
-.then(() => true)
-.catch((err) => {
+return this._hass.callService(domain, service, data, { entity_id: e }, false).then(() => true);
+};
+return go().catch(async (err) => {
 console.warn('[pip-player]', domain + '.' + service, err);
-if (retry !== null && this._inUse(err)) {
-this._busy(err, e, retry || (() => this._svc(domain, service === 'media_play_pause' ? 'media_play' : service, data, e)));
-} else this._toast("Couldn't do that");
+if (!this._inUse(err)) { this._toast("Couldn't do that"); return false; }
+const name = this._errProv(err);
+this._learnOne(name);
+const p = norm(name).split(' ')[0].replace(/[^a-z0-9]/g, '');
+const hd = this._holders(p, e);
+// Music Assistant still has it open on a speaker that isn't playing (paused, or a start that
+// went wrong): stop those, and this one, then try once more by itself
+if (!opt.tried && !hd.live.length && !this._namedHolder(err, e)) {
+this._toast('Freeing up ' + name + '…', 4000);
+await this._freeUp(hd.idle.concat(this._live(this._hass.states[e]) ? [] : [e]));
+return this._redo(domain, service, data, e, retry, opt);
+}
+if (retry !== null) this._busy(err, e, again);
+else this._toast(name + ' is busy – press play to try again', 3000);
 return false;
 });
+}
+_redo(domain, service, data, e, retry, opt) {
+// moving music here clears the other speaker's list, so after freeing up just carry on here
+if (service === 'transfer_queue') return this._svc('media_player', 'media_play', {}, e, null, Object.assign({}, opt, { tried: true }));
+return this._svc(domain, service, data, e, retry, Object.assign({}, opt, { tried: true }));
 }
 async _play(mediaId, retry) {
 this._toast('Loading…', 1400);
@@ -1119,11 +1272,75 @@ await this._svc('media_player', 'shuffle_set', { shuffle: !!shuffle });
 return this._play(pid, () => this._playPlaylist(pid, shuffle));
 }
 /* ---------- music service in use ----------
-* Some music services (Spotify) can only stream to one speaker at a time per account.
-* Music Assistant refuses a second stream; Pip Player then says which speaker has it
-* and offers to stop it and play here, or move its music here. */
+* Some music services (Spotify with Music Assistant's Soloist engine, Tidal, Apple Music) can
+* only stream to one speaker at a time. Music Assistant keeps the stream of a paused speaker
+* open until that speaker is stopped, and refuses a second one only after waiting 15 seconds.
+* Pip Player remembers which services have been refused, frees them from speakers that are not
+* playing, and when one is playing elsewhere says which speaker has it and offers to stop it
+* and play here, or move its music here. */
 _inUse(err) {
 return /simultaneous stream|concurrent source stream|is already playing on/i.test(String((err && err.message) || err || ''));
+}
+_errProv(err) {
+const msg = String((err && err.message) || err || '').trim();
+const m = msg.match(/^(.+?) is already playing on /i) || msg.match(/^(.+?) has reached its limit/i);
+return String((m && m[1]) || 'Music').trim().slice(0, 24);
+}
+_namedHolder(err, here) {
+const m = String((err && err.message) || err || '').trim().match(/^(.+?) is already playing on (.+?)[.]?(?: Stop playback there first\.?)?$/i);
+return m ? this._holder(m[1], here, m[2]) : null;
+}
+// the music service of a song address: "spotify--abc://track/1" is spotify
+_provOf(id) {
+const m = String((Array.isArray(id) ? id[0] : id) || '').match(/^([a-z0-9_]+)(?:--[^:/]*)?:\/\//i);
+return m ? m[1].toLowerCase() : '';
+}
+_sameProv(a, b) { return !!a && !!b && a !== 'library' && b !== 'library' && (a === b || a.startsWith(b) || b.startsWith(a)); }
+_provName(p) { const s = String(p || 'Music').replace(/_/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); }
+// services Music Assistant has refused a second stream for, remembered for a week
+_oneProvs() {
+const o = this._pref('one_stream') || {};
+return Object.keys(o).filter((k) => Date.now() - (Number(o[k]) || 0) < 7 * 86400000);
+}
+_oneAtATime(p) { return this._oneProvs().some((k) => this._sameProv(k, p)); }
+_learnOne(name) {
+const k = norm(name).split(' ')[0].replace(/[^a-z0-9]/g, '');
+if (!k || k === 'music') return;
+const o = Object.assign({}, this._pref('one_stream') || {});
+if (Date.now() - (Number(o[k]) || 0) < 3600000) return;
+o[k] = Date.now();
+this._setPref('one_stream', o);
+}
+_live(s) { return !!s && ['playing', 'buffering'].includes(s.state); }
+_maIds() {
+const h = this._hass;
+if (!this._maC || this._maC.ref !== h.entities || this._maC.n !== this._playerIds().length) {
+const ids = Object.values(h.entities || {}).filter((x) => x.platform === 'music_assistant' && x.entity_id.startsWith('media_player.')).map((x) => x.entity_id);
+this._playerIds().forEach((x) => { if (!ids.includes(x)) ids.push(x); });
+this._maC = { ref: h.entities, n: this._playerIds().length, ids };
+}
+return this._maC.ids;
+}
+// speakers other than this one with that service loaded: playing it now, or stopped part way
+// through it (Music Assistant is still the source, so it may be holding the stream open)
+_holders(p, here) {
+const h = this._hass;
+const out = { live: [], idle: [] };
+this._maIds().forEach((x) => {
+const s = h.states[x];
+if (x === here || !s || s.state === 'unavailable' || isRadio(s.attributes)) return;
+if (!this._sameProv(this._provOf(s.attributes.media_content_id), p)) return;
+if (this._live(s)) out.live.push(x);
+else if (s.attributes.app_id === 'music_assistant' && !['off', 'standby'].includes(s.state)) out.idle.push(x);
+});
+return out;
+}
+// stop speakers that are not playing anyway, so Music Assistant lets go of their stream
+async _freeUp(ids) {
+if (!ids.length) return;
+console.info('[pip-player] freeing the stream on', ids.join(', '));
+await Promise.all(ids.map((x) => Promise.race([this._quiet('media_stop', {}, x), new Promise((r) => setTimeout(r, 4000))])));
+await new Promise((r) => setTimeout(r, 700));
 }
 _nameOf(e) {
 if (e && e === DEV.entity) return 'this device';
@@ -1157,7 +1374,10 @@ const named = m ? m[2] : '';
 let prov = m ? m[1] : '';
 if (!prov) { m = msg.match(/^(.+?) has reached its limit/i); prov = m ? m[1] : ''; }
 prov = String(prov).trim().slice(0, 24) || 'Music';
-this._busyInfo = { prov, here, retry, other: this._holder(prov, here, named) };
+this._busyShow(prov, here, retry, this._holder(prov, here, named));
+}
+_busyShow(prov, here, retry, other) {
+this._busyInfo = { prov, here, retry, other };
 clearTimeout(this._toastT);
 if (this._el) this._el.toast.classList.remove('on');
 const top = this._top();
@@ -1182,6 +1402,8 @@ this._toast('Stopping ' + this._nameOf(b.other) + '…', 2500);
 await this._quiet('media_stop', {}, b.other);
 await this._waitState(b.other, (s) => !['playing', 'buffering'].includes(s.state), 4000);
 await new Promise((r) => setTimeout(r, 600));
+// asked for: don't ask again if the other speaker still says it is playing
+this._forced = Date.now();
 if (b.retry) b.retry();
 }
 async _busyMove() {
@@ -1189,8 +1411,11 @@ async _busyMove() {
 const b = this._busyInfo;
 this._busyDone();
 if (!b || !b.other) return;
+if (this._blocked()) return this._held();
 this._staged = null;
-this._toast('Moving the music here…', 2000);
+this._toast('Moving the music here…', 2500);
+// a song this speaker had paused (or failed to start) would hold the stream the music needs
+if (!this._live(this._hass.states[b.here])) await this._quiet('media_stop', {}, b.here);
 const ok = await this._svc('music_assistant', 'transfer_queue', { source_player: b.other, auto_play: true }, b.here, null);
 if (ok) this._showNP();
 }
@@ -1241,7 +1466,9 @@ this._choice = e;
 this._player = e === DEV_ID ? DEV.entity : e;
 if (e === DEV_ID) devStart();
 this._staged = null;
+this._picked = true;
 this._ls('player', e);
+if (this._pref(this._spkKey()) !== e) this._setPref(this._spkKey(), e);
 this._volLocal = null;
 this._seekLocal = null;
 this._mode = 'volume';
@@ -1646,8 +1873,20 @@ if (canMute) await this._quiet('volume_mute', { is_volume_muted: true }, e);
 const ok = await this._quiet(dir > 0 ? 'media_next_track' : 'media_previous_track', {}, e);
 if (!ok) {
 // the song may already have moved on, so after stopping the other speaker just ask for play
-if (this._inUse(this._qErr)) this._busy(this._qErr, e, () => this._toast('Now press play', 1500));
-else this._toast("Couldn't do that");
+const err = this._qErr;
+if (this._inUse(err)) {
+const name = this._errProv(err);
+this._learnOne(name);
+const hd = this._holders(norm(name).split(' ')[0].replace(/[^a-z0-9]/g, ''), e);
+if (hd.live.length || this._namedHolder(err, e)) this._busy(err, e, () => this._toast('Now press play', 1500));
+else {
+// only stopped speakers still had it open: free them and carry on
+this._toast('Freeing up ' + name + '…', 4000);
+await this._freeUp(hd.idle);
+if (wasPlaying) this._svc('media_player', 'media_play', {}, e);
+else this._toast('Now press play', 1500);
+}
+} else this._toast("Couldn't do that");
 }
 else if (!wasPlaying) {
 await this._waitState(e, (s) => s.state === 'playing', 4000);
@@ -2035,10 +2274,19 @@ el.np.classList.toggle('tall', sh >= 72);
 _toast(msg, ms = 1500, lock = false) {
 const t = this._el && this._el.toast;
 if (!t) return;
+this._toastMsg = msg;
 t.innerHTML = (lock ? ic(P.lock) : '') + `<span>${esc(msg)}</span>`;
 t.classList.add('on');
 clearTimeout(this._toastT);
-this._toastT = setTimeout(() => t.classList.remove('on'), ms);
+this._toastT = setTimeout(() => { t.classList.remove('on'); this._toastMsg = ''; }, ms);
+}
+// take a message down early, unless another one has replaced it
+_toastOff(msg) {
+const t = this._el && this._el.toast;
+if (!t || this._toastMsg !== msg) return;
+clearTimeout(this._toastT);
+t.classList.remove('on');
+this._toastMsg = '';
 }
 _render() {
 if (!this._built || !this._hass || this._raf) return;

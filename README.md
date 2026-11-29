@@ -21,7 +21,7 @@ Spin the wheel to scroll and change the volume, press the buttons to skip and pl
 - A mute symbol shows when a speaker is muted. Mute it from the menu, and turning the volume brings the sound back.
 - Search your music and Spotify (or any other Music Assistant provider) by song, artist, album or playlist, plus search inside any playlist. Your phone keyboard pops up, and its microphone key lets you speak the search.
 - Skipping while music plays goes straight to the next song. Picking a song, or skipping while paused, gets it ready without playing it until you press play.
-- If Spotify (or another service that only plays on one speaker at a time) is already playing elsewhere, Pip Player tells you which speaker has it and lets you play here or move that music here.
+- If Spotify (or another service that only plays on one speaker at a time) is already playing elsewhere, Pip Player tells you which speaker has it and lets you play here or move that music here. If it is only held by a speaker that is paused or stopped, Pip Player frees it by itself.
 - Hold switch: on its own it locks this card, or point it at a helper to make it an admin lock on this card, so only chosen people can take over the music from Pip Player. It locks the card, not the speakers.
 - Full-screen phone mode that fits the screen exactly, with a power button to leave.
 - Click sounds (and a light tap on iPhone with iOS 18 or later), saved per person in Home Assistant.
@@ -74,6 +74,7 @@ No speaker nearby? Let your phone be the speaker. Press MENU › Speakers › Th
 - **Keeps going.** Turn the Wi-Fi off or walk out of range and it reconnects on its own and carries on.
 - **Swap headphones freely.** Put your earbuds in or take them out and it pauses for a moment while the phone switches over, then carries on through the new output.
 - **A proper speaker.** It shows up in Home Assistant and Music Assistant under your name and device, for example *Tim's iPhone*, while Pip Player is open.
+- **Stays the same speaker.** Its details are also saved to your Home Assistant login, so clearing the app's cache doesn't add a new speaker, and Pip Player goes back to the speaker you last picked.
 
 Good to know:
 
