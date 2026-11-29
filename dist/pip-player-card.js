@@ -5,7 +5,7 @@
 const TAG = 'pip-player-card';
 if (customElements.get(TAG)) return;
 const VERSION = '1.11.5';
-const BUILD = 'test 2'; // shown beside the version while testing; empty for a release
+const BUILD = 'test 3'; // shown beside the version while testing; empty for a release
 
 const P = {
 play: 'M8 5v14l11-7z',
@@ -38,7 +38,7 @@ discord: 'https://discord.com/users/1346380954897354782',
 };
 // version history, newest first - add an entry with every new version
 const CHANGES = [
-['1.11.5','29 Nov 2026',['This device stays the same speaker, with the same name and volume, after the app\'s cache is cleared. Pip Player also goes back to the speaker you last picked, instead of the dashboard\'s start speaker.','Spotify can only play on one speaker at a time. Pip Player now frees it from a speaker that is paused or stopped, and if Spotify is playing on another speaker it asks straight away, instead of waiting.','Pressing play again while music is starting no longer queues up extra requests.','Move it here now works when this speaker had a song paused.','This device no longer pauses and restarts over and over when the phone\'s sound keeps changing.']],
+['1.11.5','29 Nov 2026',['This device stays the same speaker, with the same name and volume, after the app\'s cache is cleared. Pip Player also goes back to the speaker you last picked, instead of the dashboard\'s start speaker.','Spotify can only play on one speaker at a time. Pip Player now frees it from a speaker that is paused or stopped, and if Spotify is playing on another speaker it asks straight away, instead of waiting.','Pressing play again while music is starting no longer queues up extra requests.','Move it here now works when this speaker had a song paused.','Pick another speaker and press play: the music you were playing moves there. An empty speaker now says so instead of "Couldn\'t do that".','This device no longer pauses and restarts over and over when the phone\'s sound keeps changing.']],
 ['1.11.4','27 Nov 2026',['This device: no more kick at the start of each song. The phone\'s sound now keeps running between songs instead of stopping and restarting, and each song is given a little more time to arrive.','This device: fixed songs sometimes having no sound after skipping.']],
 ['1.11.3','27 Nov 2026',['This device: updated its sound engine to the latest Sendspin (6.1.0), which Music Assistant now expects. Cleaner sound, with fewer timing corrections and jumps.']],
 ['1.11.2','26 Nov 2026',['Pressing next or previous while music is playing now goes straight to that song and keeps playing, with no mute or pause.','When the music is paused, skipping still gets the song ready without playing it.']],
@@ -1239,11 +1239,20 @@ const recent = hd.idle.filter((x) => Date.now() - (PIPSEEN[x] || 0) < 12 * 36000
 if (recent.length) await this._freeUp(recent);
 }
 }
+// play pressed on a speaker with nothing on it, straight after leaving one that has music:
+// bring that music here (as carrying a player from room to room would)
+if (opt.inner && !opt.tried && domain === 'media_player' && /^media_play/.test(service) && !this._hasMedia(st) && this._moveSrc(e)) return this._moveHere(e);
 // false = Pip Player shows its own message instead of Home Assistant's grey error bar
 return this._hass.callService(domain, service, data, { entity_id: e }, false).then(() => true);
 };
 return go().catch(async (err) => {
 console.warn('[pip-player]', domain + '.' + service, err);
+if (/is empty|nothing to play|no playable/i.test(String((err && err.message) || err || ''))) {
+// nothing on this speaker: bring the music from the speaker just left, or say what to do
+if (!opt.tried && domain === 'media_player' && this._moveSrc(e)) return this._moveHere(e);
+this._toast(domain === 'media_player' ? 'Nothing here yet – choose some music' : 'Nothing to play in that one', 3000);
+return false;
+}
 if (!this._inUse(err)) { this._toast("Couldn't do that"); return false; }
 const name = this._errProv(err);
 this._learnOne(name);
@@ -1260,6 +1269,19 @@ if (retry !== null) this._busy(err, e, again);
 else this._toast(name + ' is busy – press play to try again', 3000);
 return false;
 });
+}
+_moveSrc(e) {
+const src = this._from2;
+return src && src !== e && this._hasMedia(this._hass.states[src]) ? src : null;
+}
+async _moveHere(e) {
+const src = this._moveSrc(e);
+this._from2 = null;
+this._staged = null;
+this._toast('Moving the music here…', 3000);
+const ok = await this._svc('music_assistant', 'transfer_queue', { source_player: src, auto_play: true }, e, null, { inner: true });
+if (ok) this._showNP();
+return ok;
 }
 _redo(domain, service, data, e, retry, opt) {
 // moving music here clears the other speaker's list, so after freeing up just carry on here
@@ -1466,6 +1488,10 @@ const r = ((this._state() || {}).attributes || {}).repeat || 'off';
 this._svc('media_player', 'repeat_set', { repeat: { off: 'all', all: 'one', one: 'off' }[r] || 'all' });
 }
 _setPlayer(e, fromMenu) {
+// the speaker just left: pressing play on a new speaker with nothing on it brings its music along
+const was = this._player;
+const to = e === DEV_ID ? DEV.entity : e;
+if (was && was !== to && this._hasMedia(this._hass.states[was])) this._from2 = was;
 this._choice = e;
 this._player = e === DEV_ID ? DEV.entity : e;
 if (e === DEV_ID) devStart();
