@@ -5,7 +5,7 @@
 const TAG = 'pip-player-card';
 if (customElements.get(TAG)) return;
 const VERSION = '1.11.5';
-const BUILD = 'test 1'; // shown beside the version while testing; empty for a release
+const BUILD = 'test 2'; // shown beside the version while testing; empty for a release
 
 const P = {
 play: 'M8 5v14l11-7z',
@@ -977,12 +977,16 @@ if (this._prefsAsked || !h || !h.callWS) return;
 this._prefsAsked = true;
 h.callWS({ type: 'frontend/get_user_data', key: this._prefKey() }).then((r) => {
 const v = r && r.value;
-if (!v || typeof v !== 'object') return;
+if (v && typeof v === 'object') {
 this._prefs = this._prefsDirty ? Object.assign({}, v, this._prefs) : Object.assign({}, v);
 this._ls('prefs', this._prefs);
+} else if (!this._prefs) this._prefs = this._ls('prefs') || {};
 // nothing picked on this device yet (cache cleared): go back to the speaker saved to the login
 const sp = this._prefs[this._spkKey()];
 if (!this._picked && sp) { this._choice = null; this._ls('player', sp); }
+// picked before this was saved to the login: save it now
+const mine = this._ls('player');
+if (this._picked && mine && sp !== mine) this._setPref(this._spkKey(), mine);
 this._render();
 }).catch(() => { /* older HA: local copy only */ });
 }
