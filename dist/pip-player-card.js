@@ -4,7 +4,7 @@
 (() => {
 const TAG = 'pip-player-card';
 if (customElements.get(TAG)) return;
-const VERSION = '1.11.5';
+const VERSION = '1.11.6';
 const BUILD = ''; // shown beside the version while testing; empty for a release
 
 const P = {
@@ -38,6 +38,7 @@ discord: 'https://discord.com/users/1346380954897354782',
 };
 // version history, newest first - add an entry with every new version
 const CHANGES = [
+['1.11.6','31 Dec 2026',['This device, on a computer: fixed the sound breaking up or dropping out in Chrome and Edge. Pip Player was lining up far more music in advance than the browser could comfortably handle. It now uses much less of the computer\'s power while playing.']],
 ['1.11.5','5 Dec 2026',['This device stays the same speaker, with the same name and volume, after the app\'s cache is cleared. Pip Player also goes back to the speaker you last picked, instead of the dashboard\'s start speaker.','Spotify can only play on one speaker at a time. Pip Player now frees it from a speaker that is paused or stopped, and if Spotify is playing on another speaker it asks straight away, instead of waiting.','Pressing play again while music is starting no longer queues up extra requests.','Move it here now works when this speaker had a song paused.','Pick another speaker and press play: the music you were playing moves there. An empty speaker now says so instead of "Couldn\'t do that".','This device no longer pauses and restarts over and over when the phone\'s sound keeps changing.']],
 ['1.11.4','27 Nov 2026',['This device: no more kick at the start of each song. The phone\'s sound now keeps running between songs instead of stopping and restarting, and each song is given a little more time to arrive.','This device: fixed songs sometimes having no sound after skipping.']],
 ['1.11.3','27 Nov 2026',['This device: updated its sound engine to the latest Sendspin (6.1.0), which Music Assistant now expects. Cleaner sound, with fewer timing corrections and jumps.']],
@@ -440,6 +441,19 @@ DEV.elStop = setTimeout(() => { DEV.elStop = null; if (!p.isPlaying) { DEV.selfP
 };
 s.startAudioElement = () => { clearTimeout(DEV.elStop); DEV.elStop = null; start(); };
 };
+// Computers: the sound engine lines up to 20 seconds of music ahead as hundreds of tiny pieces, and
+// the browser works through every one of them many times a second. On some PCs that overloads its
+// sound thread and the music breaks up. Six seconds ahead is far lighter, and still rides out a busy
+// dashboard freezing for a few seconds. Phones and tablets keep the longer run, as they slow the
+// page down when the screen is off.
+const DEV_AHEAD = 6;
+const devLighten = (p) => {
+const s = p && p.scheduler;
+if (DEV_MOBILE || !s || s.pipLight || typeof s.getTargetScheduledHorizonSec !== 'function') return;
+s.pipLight = true;
+const ahead = s.getTargetScheduledHorizonSec.bind(s);
+s.getTargetScheduledHorizonSec = () => Math.min(ahead(), DEV_AHEAD);
+};
 const devPaused = () => {
 const p = DEV.player;
 if (Date.now() - (DEV.selfPause || 0) < 1500) { devLog('sound paused (music stopped)'); return; }
@@ -642,6 +656,7 @@ onExhausted: () => devSet('error', 'Lost the connection'),
 } catch (e) { console.warn('[pip-player] this device', e); devSet('error', devMsg(e)); return; }
 DEV.player = p;
 devKeepSound(p);
+devLighten(p);
 DEV.wasOn = false;
 // every page load is a new player, which would start at full volume: start at the volume last
 // used on this device instead, or a comfortable 30% the first time (told to the server on connect)
