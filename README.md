@@ -26,7 +26,7 @@ Spin the wheel to scroll and change the volume, press the buttons to skip and pl
 - Full-screen phone mode that fits the screen exactly, with a power button to leave.
 - Click sounds (and a light tap on iPhone with iOS 18 or later), saved per person in Home Assistant.
 - Point-and-click options screen when you edit the card, so no YAML is needed.
-- Settings menu with finish, motion shine (tilt your phone and the light moves across the metal), clicker, an optional classic control panel, an add a Bluetooth speaker helper, About and the version history.
+- Settings menu with finish, motion shine (tilt your phone and the light moves across the metal; needs a secure https address), clicker, an optional classic control panel, an add a Bluetooth speaker helper, About and the version history.
 
 ## What you need
 
@@ -143,7 +143,7 @@ All of these can be set in the card's options screen, except `admin_ids` and `de
 | Menus | Scroll | Back | Back / Select | Play or pause | Select |
 | Now Playing | Volume (or scrub) | Menus | Previous / next song | Play or pause | Switch the wheel between volume and scrubbing |
 
-Hold MENU to jump straight to the main menu. On the Now Playing screen you can also tap the screen to play or pause.
+Hold MENU to jump straight to the main menu. Hold the centre button for 3 seconds to open Settings. On the Now Playing screen you can also tap the screen to play or pause.
 
 A crossed-out speaker at the top of the screen means the speaker is muted. Turn the volume to bring the sound back, or press MENU and choose Mute to turn mute on or off.
 

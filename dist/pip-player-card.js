@@ -5,7 +5,7 @@
 const TAG = 'pip-player-card';
 if (customElements.get(TAG)) return;
 const VERSION = '1.12.0';
-const BUILD = 'test 1'; // shown beside the version while testing; empty for a release
+const BUILD = 'test 2'; // shown beside the version while testing; empty for a release
 
 const P = {
 play: 'M8 5v14l11-7z',
@@ -38,7 +38,7 @@ discord: 'https://discord.com/users/1346380954897354782',
 };
 // version history, newest first - add an entry with every new version
 const CHANGES = [
-['1.12.0','2 Jan 2027',['2027 Edition: four metal finishes, each with a dark screen. Satin silver, champagne gold, polished chrome and crimson red. Graphite black is still there, unchanged.','Pick your finish in Settings, Finish.','New Motion shine setting: tilt your phone or tablet and the light moves across the metal. Off until you turn it on.','Song titles now sit in the middle on the tall player.']],
+['1.12.0','2 Jan 2027',['2027 Edition: four metal finishes, each with a dark screen. Satin silver, champagne gold, polished chrome and crimson red. Graphite black is still there, now marked 2027 Edition too.','Pick your finish in Settings, Finish.','New Motion shine setting: tilt your phone or tablet and the light moves across the metal. Off until you turn it on. It needs a secure (https) address.','Hold the centre button for 3 seconds to open Settings from anywhere.','Song titles now sit in the middle on the tall player.']],
 ['1.11.6','31 Dec 2026',['This device, on a computer: fixed the sound breaking up or dropping out in Chrome and Edge. Pip Player was lining up far more music in advance than the browser could comfortably handle. It now uses much less of the computer\'s power while playing.']],
 ['1.11.5','5 Dec 2026',['This device stays the same speaker, with the same name and volume, after the app\'s cache is cleared. Pip Player also goes back to the speaker you last picked, instead of the dashboard\'s start speaker.','Spotify can only play on one speaker at a time. Pip Player now frees it from a speaker that is paused or stopped, and if Spotify is playing on another speaker it asks straight away, instead of waiting.','Pressing play again while music is starting no longer queues up extra requests.','Move it here now works when this speaker had a song paused.','Pick another speaker and press play: the music you were playing moves there. An empty speaker now says so instead of "Couldn\'t do that".','This device no longer pauses and restarts over and over when the phone\'s sound keeps changing.']],
 ['1.11.4','27 Nov 2026',['This device: no more kick at the start of each song. The phone\'s sound now keeps running between songs instead of stopping and restarting, and each song is given a little more time to arrive.','This device: fixed songs sometimes having no sound after skipping.']],
@@ -806,7 +806,7 @@ box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 2px rgba(0,0,0,.12
 .g-next{right:4.6u;top:50%;transform:translateY(-50%)}
 .g-play{bottom:4.6u;left:50%;transform:translateX(-50%)}
 .wheel.p-menu .g-menu,.wheel.p-prev .g-prev svg,.wheel.p-next .g-next svg,.wheel.p-play .g-play svg{color:#4a4f56;fill:#4a4f56}
-.center{position:absolute;left:50%;top:50%;width:24u;height:24u;margin:-12u 0 0 -12u;padding:0;border:none;border-radius:50%;cursor:pointer;
+.center{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none;position:absolute;left:50%;top:50%;width:24u;height:24u;margin:-12u 0 0 -12u;padding:0;border:none;border-radius:50%;cursor:pointer;
 background:radial-gradient(circle at 50% 32%,#fbfbfc,#e3e6ea);box-shadow:0 0 0 1px rgba(0,0,0,.10),inset 0 1px 1px #fff,0 1px 2px rgba(0,0,0,.14)}
 .center:active,.center.p{background:radial-gradient(circle at 50% 40%,#e8eaee,#d3d7dc)}
 .brand{display:flex;align-items:center;justify-content:center;gap:1.3u;margin-top:3.8u;font-size:3u;font-weight:700;letter-spacing:.1em;color:rgba(0,0,0,.36);text-shadow:0 1px 0 rgba(255,255,255,.7)}
@@ -918,13 +918,18 @@ background:conic-gradient(from 12deg,var(--w0),var(--w1) 9%,var(--w2) 17%,var(--
 .red .wheel.p-menu .g-menu,.red .wheel.p-prev .g-prev svg,.red .wheel.p-next .g-next svg,.red .wheel.p-play .g-play svg{color:#ff8b99;fill:#ff8b99}
 .metal .center{background:conic-gradient(from 200deg,var(--w0),var(--w2) 14%,var(--w1) 27%,var(--w0) 50%,var(--w2) 64%,var(--w1) 77%,var(--w0));box-shadow:0 0 0 1px rgba(25,30,36,.6),0 0 0 .5u var(--rim),0 0 0 .7u var(--rimd),inset 0 0 1.4u rgba(0,0,0,.16)}
 .metal .center:active,.metal .center.p{background:conic-gradient(from 200deg,var(--w1),var(--w2) 14%,var(--w1) 27%,var(--w1) 50%,var(--w2) 64%,var(--w1) 77%,var(--w1));box-shadow:0 0 0 1px rgba(25,30,36,.6),0 0 0 .5u var(--rim),0 0 0 .7u var(--rimd),inset 0 .5u 1.6u rgba(0,0,0,.4)}
-.edn{display:none}
-.brand .b-tx{display:block}
+.brand{gap:1.7u;margin-top:3.8u}
+.brand .b-ch{height:9.2u}
+.brand .b-tx{display:block;height:4.7u}
+.edn{display:block;margin-top:1.1u;font-size:3.5u;line-height:1;font-weight:700;letter-spacing:.07em;text-align:center;white-space:nowrap}
+.black .edn{color:#d3d7db}
+.black .brand img{filter:brightness(1.5)}
+.splash .edn{margin-top:0;font-size:5u;color:#3b3e42}
+.metal .splash .edn{color:#f4f4f2}
 .exit::before{content:"";position:absolute;inset:-2.2u}
-.metal .brand{gap:1.7u;margin-top:4.2u;color:var(--ink);text-shadow:0 1px 0 var(--inkhi)}
-.metal .brand .b-ch{height:8.4u;filter:var(--lf)}
-.metal .brand .b-tx{display:block;height:4.7u;filter:var(--lf)}
-.metal .edn{display:block;margin-top:1u;font-size:2.55u;line-height:1;letter-spacing:.1em;text-align:center;white-space:nowrap}
+.metal .brand{color:var(--ink);text-shadow:0 1px 0 var(--inkhi)}
+.metal .brand .b-ch{filter:var(--lf)}
+.metal .brand .b-tx{filter:var(--lf)}
 .metal .exit{color:#c8202f;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(0,0,0,.5),0 0 0 .35u var(--rim),0 1px 2px rgba(0,0,0,.4)}
 .gold .exit{background:radial-gradient(circle at 50% 32%,#fbf3e0 0%,#e0cda4 55%,#bda477 100%)}
 .red .exit{background:radial-gradient(circle at 50% 32%,#fff 0%,#dfe2e6 55%,#b4b9bf 100%)}
@@ -1168,6 +1173,8 @@ el.face.style.transform = `rotate(${(x * 34 + y * 16).toFixed(2)}deg)`;
 }
 async _toggleShine() {
 if (this._pref('shine')) { this._setPref('shine', false); TILT.sync(); return; }
+// browsers hide the sensor completely on a plain http address, even on a phone that has one
+if (!window.isSecureContext) { this._toast('Needs a secure https address', 3000); return; }
 if (!TILT.has()) { this._toast('No tilt sensor here', 2200); return; }
 if (calm()) { this._toast('Reduce Motion is on', 2200); return; }
 // ask first, while this is still the tap itself
@@ -1934,7 +1941,7 @@ const txt = (label) => ({ label, info: true, txt: true });
 const go = (url) => () => { try { window.open(url, '_blank', 'noopener,noreferrer'); } catch (e) { /* ignore */ } };
 return { title: 'About', items: [
 { label: 'Pip Player', info: true, logo: true },
-txt('Version ' + VERSION + '. Created by Tim Wilkinson (0xwilko).'),
+txt('2027 Edition, version ' + VERSION + '. Created by Tim Wilkinson (0xwilko).'),
 txt('Inspired by the click-wheel music players of the 2000s, when one wheel and a thumb ran your whole music collection.'),
 txt('It began as my own home-made music page in Home Assistant and grew into a player I wanted to share.'),
 txt('From a ZX81 and BASIC to Home Assistant and AI, I still build things for the fun of it.'),
@@ -2149,6 +2156,19 @@ this._scrollSel = true;
 this._toast('Main menu', 700);
 this._render();
 }
+_openSettings() {
+if (!this.isConnected) return;
+if (this._frozen()) return this._held();
+this._clickSound();
+this._flashZone('center');
+this._mode = 'volume';
+this._staged = null;
+const at = this._menu('main').items.findIndex((i) => i.push === 'settings');
+this._stack = [{ id: 'main', sel: Math.max(0, at) }, { id: 'settings', sel: 0 }];
+this._scrollSel = true;
+if (this._el.sin) this._el.sin.blur();
+this._render();
+}
 _exit() {
 if (this._exiting) return;
 this._exiting = true;
@@ -2286,7 +2306,22 @@ const inv = this._top().id === 'np' ? -1 : 1;
 while (this._wacc >= step) { this._wacc -= step; this._tick(inv); }
 while (this._wacc <= -step) { this._wacc += step; this._tick(-inv); }
 }, { passive: false });
-el.center.addEventListener('click', (e) => { e.stopPropagation(); this._press('center'); });
+// hold the centre button for 3 seconds to open Settings; letting go sooner is a normal press
+let cT = 0, cLong = false;
+const cEnd = () => { clearTimeout(cT); cT = 0; };
+el.center.addEventListener('pointerdown', (e) => {
+if (e.button > 0 || e.isPrimary === false) return;
+cEnd();
+cLong = false;
+cT = setTimeout(() => { cT = 0; cLong = true; this._openSettings(); }, 3000);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => el.center.addEventListener(t, cEnd));
+el.center.addEventListener('contextmenu', (e) => e.preventDefault());
+el.center.addEventListener('click', (e) => {
+e.stopPropagation();
+if (cLong) { cLong = false; return; }
+this._press('center');
+});
 el.hold.addEventListener('click', () => this._toggleHold());
 el.exit.addEventListener('click', () => this._exit());
 el.np.addEventListener('click', () => { if (this._top().id === 'np') this._press('play'); });
@@ -2405,7 +2440,7 @@ root.innerHTML = `<style>${CSS}</style>
 </div>
 </div>
 <div class="toast"></div>
-<div class="splash"><img class="s-ch" src="${IMG.ch}" alt=""><img class="s-tx" src="${IMG.tx}" alt="Pip Player"></div>
+<div class="splash"><img class="s-ch" src="${IMG.ch}" alt=""><img class="s-tx" src="${IMG.tx}" alt="Pip Player"><span class="edn">2027 EDITION</span></div>
 </div></div>
 <div class="wheel" role="group" aria-label="Click wheel">
 <span class="face" aria-hidden="true"></span>
@@ -2477,8 +2512,8 @@ let u = Math.min(hostW, max) / 100;
 let sh = 60;
 if (this._config.fit_screen) {
 // size the player to the visible screen so it never needs scrolling
-// the 2027 finishes have a taller logo with the edition under it
-const fixed = 7 + 3 + 6.4 + 66 + (this._finish() === 'black' ? 3.8 + 4.2 + 4.2 : 4.2 + 8.4 + 4.4);
+// top, bezel, gap, wheel, then the logo with the edition under it and the bottom edge
+const fixed = 7 + 3 + 6.4 + 66 + 3.8 + 9.3 + (this._finish() === 'black' ? 4.2 : 4.4);
 const top = this.getBoundingClientRect().top + (window.scrollY || 0);
 const safe = el.safe ? el.safe.offsetHeight : 0;
 // header hidden (kiosk): keep clear of the phone's status bar / camera notch
