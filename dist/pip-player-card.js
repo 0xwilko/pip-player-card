@@ -5,7 +5,7 @@
 const TAG = 'pip-player-card';
 if (customElements.get(TAG)) return;
 const VERSION = '1.12.0';
-const BUILD = 'test 3'; // shown beside the version while testing; empty for a release
+const BUILD = 'test 4'; // shown beside the version while testing; empty for a release
 
 const P = {
 play: 'M8 5v14l11-7z',
@@ -38,7 +38,7 @@ discord: 'https://discord.com/users/1346380954897354782',
 };
 // version history, newest first - add an entry with every new version
 const CHANGES = [
-['1.12.0','2 Jan 2027',['2027 Edition: four metal finishes, each with a dark screen. Satin silver, champagne gold, polished chrome and crimson red. Graphite black is still there, now marked 2027 Edition too.','Pick your finish in Settings, Finish.','New Motion shine setting: tilt your phone or tablet and the light moves across the metal. Off until you turn it on. It needs a secure (https) address.','Hold the centre button for 3 seconds to open Settings from anywhere.','Click sounds are ready sooner when the player opens, and the centre button clicks the moment you press it.','Song titles now sit in the middle on the tall player.']],
+['1.12.0','2 Jan 2027',['2027 Edition: six new finishes with a dark screen. White (the new default), satin silver, champagne gold, polished chrome, crimson red and graphite black.','The original silver and black are still here, as Classic silver and Classic black. Pick any of them in Settings, Finish.','New Motion shine setting: tilt your phone or tablet and the light moves across the player. Off until you turn it on. It needs a secure (https) address.','Hold the centre button for 3 seconds to open Settings from anywhere.','Click sounds are ready sooner when the player opens, and the centre button clicks the moment you press it.','Song titles now sit in the middle on the tall player.']],
 ['1.11.6','31 Dec 2026',['This device, on a computer: fixed the sound breaking up or dropping out in Chrome and Edge. Pip Player was lining up far more music in advance than the browser could comfortably handle. It now uses much less of the computer\'s power while playing.']],
 ['1.11.5','5 Dec 2026',['This device stays the same speaker, with the same name and volume, after the app\'s cache is cleared. Pip Player also goes back to the speaker you last picked, instead of the dashboard\'s start speaker.','Spotify can only play on one speaker at a time. Pip Player now frees it from a speaker that is paused or stopped, and if Spotify is playing on another speaker it asks straight away, instead of waiting.','Pressing play again while music is starting no longer queues up extra requests.','Move it here now works when this speaker had a song paused.','Pick another speaker and press play: the music you were playing moves there. An empty speaker now says so instead of "Couldn\'t do that".','This device no longer pauses and restarts over and over when the phone\'s sound keeps changing.']],
 ['1.11.4','27 Nov 2026',['This device: no more kick at the start of each song. The phone\'s sound now keeps running between songs instead of stopping and restarting, and each song is given a little more time to arrive.','This device: fixed songs sometimes having no sound after skipping.']],
@@ -879,24 +879,52 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -2px 3px rgba(0,0,0,.45),
 .black .pill{background:#2b2c30;border-color:#3d3f44;color:#eceef0}
 .black .pill.on{background:linear-gradient(#62aef6,#1f6fd8);border-color:#1f6fd8;color:#fff}
 .black .vol input::-webkit-slider-runnable-track{background:linear-gradient(90deg,#4a9bec 0 var(--p,0%),#44474d var(--p,0%) 100%)}
-/* ---- 2027 metal finishes: silver, gold, chrome and red share .metal; black (graphite) keeps its own look ---- */
-.metal{--hi:#f3f4f5;--mid:#d7dadd;--lo:#c2c6cb;--dk:#8c9299;--ink:#3b3e42;--inkhi:rgba(255,255,255,.55);--bar:linear-gradient(#fbfbfc,#b9bec4);--sel:linear-gradient(#f4f5f6,#b6bbc1);--selt:#141517;--rim:#e9ecef;--rimd:#6b727a;--lf:brightness(.66) contrast(1.4);--gl:rgba(255,255,255,.34);--gr:.16}
+/* ---- 2027 finishes share .metal. The originals (silver, black) are .classic and keep the look they have always had ---- */
+.metal{--cv:linear-gradient(90deg,var(--dk) 0%,var(--hi) 2.6%,var(--mid) 6.5%,transparent 15%,transparent 85%,var(--mid) 93.5%,var(--hi) 97%,var(--dk) 100%);--rf:linear-gradient(168deg,var(--hi) 20%,var(--mid) 35%,var(--mid) 47%,var(--lo) 63%,var(--mid) 80%);--hi:#f3f4f5;--mid:#d7dadd;--lo:#c2c6cb;--dk:#8c9299;--ink:#3b3e42;--inkhi:rgba(255,255,255,.55);--bar:linear-gradient(#fbfbfc,#b9bec4);--sel:linear-gradient(#f4f5f6,#b6bbc1);--selt:#141517;--rim:#e9ecef;--rimd:#6b727a;--lf:brightness(.66) contrast(1.4);--gl:rgba(255,255,255,.34);--gr:.16}
+.white{--hi:#fff;--mid:#f5f6f7;--lo:#e3e6ea;--dk:#b4bac1;--ink:#3a3d42;--inkhi:#fff;--rim:#fff;--rimd:#9aa1a9;--gl:rgba(255,255,255,.95);--gr:0;--lf:brightness(.62) contrast(1.4);--cv:linear-gradient(90deg,#aab0b8 0%,#d9dde1 1.6%,#f4f5f7 4.5%,#fff 8%,rgba(255,255,255,0) 17%,rgba(255,255,255,0) 83%,#fff 92%,#f4f5f7 95.5%,#d9dde1 98.4%,#aab0b8 100%);--rf:linear-gradient(166deg,#fff 20%,#fbfcfc 32%,#eceff2 42%,#fdfdfe 49%,#fff 54%,#e2e6ea 64%,#eff1f3 71%,#fcfcfd 80%)}
+.graphite{--hi:#85898f;--mid:#4d5055;--lo:#2c2e32;--dk:#101113;--ink:#e8eaec;--inkhi:rgba(0,0,0,.6);--rim:#d5d9dd;--rimd:#33363a;--gl:rgba(255,255,255,.2);--gr:.2;--lf:brightness(1.7) contrast(.95)}
 .gold{--hi:#eee2c8;--mid:#d8c49b;--lo:#bda477;--dk:#8d7549;--ink:#42351f;--inkhi:rgba(255,248,228,.5);--bar:linear-gradient(#f3e4c2,#c9a968);--sel:linear-gradient(#f0e2c0,#c8ab6e);--selt:#211804;--rim:#f6ead0;--rimd:#8a7247;--lf:sepia(.75) saturate(1.5) brightness(.58) contrast(1.4);--gl:rgba(255,246,222,.36)}
 .chrome{--hi:#f5f7f8;--mid:#dce1e5;--lo:#a9b1b8;--dk:#4c535b;--ink:#1d2126;--inkhi:rgba(255,255,255,.6);--rim:#fff;--rimd:#3b4249;--lf:brightness(.5) contrast(1.5);--gl:rgba(255,255,255,.5);--gr:0}
 .red{--hi:#e94b5c;--mid:#a82337;--lo:#841729;--dk:#4e0a17;--ink:#f3eeee;--inkhi:rgba(0,0,0,.45);--bar:linear-gradient(#fdf3e6,#d9c7b2);--sel:linear-gradient(#cf3a4f,#8f1b2e);--selt:#fff;--rim:#eef0f2;--rimd:#777d84;--lf:brightness(1.75) contrast(.9);--gl:rgba(255,150,160,.34);--gr:.2}
 .metal .body{isolation:isolate;padding-bottom:4.4u;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22),0 14px 28px rgba(0,0,0,.3),0 3px 6px rgba(0,0,0,.2);
-background:linear-gradient(90deg,var(--dk) 0%,var(--hi) 2.6%,var(--mid) 6.5%,transparent 15%,transparent 85%,var(--mid) 93.5%,var(--hi) 97%,var(--dk) 100%),linear-gradient(168deg,var(--hi) 0%,var(--mid) 26%,var(--mid) 46%,var(--lo) 72%,var(--mid) 100%)}
+background:var(--cv),var(--mid)}
 .metal .body::after{box-shadow:inset 0 0 .8u rgba(0,0,0,.3),inset 0 1.5u 1.6u -.9u rgba(255,255,255,.75),inset 0 -2.2u 2.6u -1.2u rgba(0,0,0,.34)}
 .metal .body:focus-visible{box-shadow:0 0 0 3px #4a90e2,0 14px 28px rgba(0,0,0,.26)}
-.chrome .body{background:linear-gradient(90deg,#2b3036 0%,#fff 1.8%,#dce1e5 3.6%,#4c535b 5.4%,#eef1f3 7.4%,rgba(238,241,243,0) 11%,rgba(238,241,243,0) 89%,#eef1f3 92.6%,#4c535b 94.6%,#dce1e5 96.4%,#fff 98.2%,#2b3036 100%),
-linear-gradient(171deg,#fdfefe 0%,#e3e7ea 10%,#aab2b9 26%,#dce1e5 42%,#f5f7f8 50%,#a2aab1 58%,#626a72 65%,#565d65 67.5%,#9aa3ab 68.3%,#c3cad0 76%,#f5f7f8 85%,#dce1e5 93%,#a4acb4 100%)}
-.red .body{background:linear-gradient(90deg,#c9ced3 0%,#f4f6f7 .9%,#6d737a 1.7%,#5a0c1a 2.3%,#d23b4f 5%,rgba(168,35,55,0) 14%,rgba(168,35,55,0) 86%,#c93449 95%,#5a0c1a 97.7%,#6d737a 98.3%,#f4f6f7 99.1%,#c9ced3 100%),
-linear-gradient(162deg,#c93449 0%,#a82337 22%,#9a1e31 46%,#690f20 74%,#861829 100%)}
+.chrome{--cv:linear-gradient(90deg,rgba(52,59,67,.92) 0%,rgba(74,83,92,.72) 1.3%,rgba(108,117,126,.42) 3.2%,rgba(190,198,205,.25) 5.4%,rgba(255,255,255,.5) 8.4%,rgba(255,255,255,.62) 10.5%,rgba(255,255,255,.4) 14%,rgba(255,255,255,.14) 20%,rgba(255,255,255,0) 28%,rgba(255,255,255,0) 72%,rgba(255,255,255,.14) 80%,rgba(255,255,255,.4) 86%,rgba(255,255,255,.62) 89.5%,rgba(255,255,255,.5) 91.6%,rgba(190,198,205,.25) 94.6%,rgba(108,117,126,.42) 96.8%,rgba(74,83,92,.72) 98.7%,rgba(52,59,67,.92) 100%);
+--rf:linear-gradient(171deg,#c9d0d6 0%,#fdfefe 18%,#e3e7ea 25%,#aab2b9 35%,#dce1e5 45%,#f5f7f8 50%,#a2aab1 55%,#69717a 59.4%,#5f6770 60.9%,#9aa3ab 61.5%,#c3cad0 66%,#f5f7f8 72%,#dce1e5 77%,#a4acb4 82%,#f0f2f4 92%)}
+.red{--cv:linear-gradient(90deg,#c9ced3 0%,#f4f6f7 .9%,#6d737a 1.7%,#5a0c1a 2.3%,#d23b4f 5%,rgba(168,35,55,0) 14%,rgba(168,35,55,0) 86%,#c93449 95%,#5a0c1a 97.7%,#6d737a 98.3%,#f4f6f7 99.1%,#c9ced3 100%);
+--rf:linear-gradient(162deg,#c93449 19%,#a82337 32%,#9a1e31 47%,#690f20 65%,#861829 81%)}
 .red .body::after{box-shadow:inset 0 .35u 0 -.05u #dfe3e6,inset 0 -.35u 0 -.05u #a4aab0,inset 0 1.9u 1.6u -.9u rgba(255,140,150,.55),inset 0 -2.4u 2.6u -1.2u rgba(0,0,0,.45)}
-.sheen,.face{display:none}
+.sheen,.face,.ring,.cf,.glare{display:none;pointer-events:none}
 .metal .sheen{display:block;position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none}
-.sheen::after{content:"";position:absolute;inset:0;opacity:var(--gr);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 .9 .9 0 0 -.55'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");background-size:90px 90px}
-.sheen i{position:absolute;left:-50%;top:-30%;width:200%;height:160%;background:linear-gradient(112deg,transparent 36%,var(--gl) 48%,var(--gl) 51%,transparent 64%);transform:translate3d(-6%,0,0)}
+.metal .sheen::after{content:"";position:absolute;inset:0;opacity:var(--gr);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 .9 .9 0 0 -.55'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");background-size:90px 90px}
+.sheen span{position:absolute}
+.sh-rf{inset:-30%;background:var(--rf)}
+.sh-a{left:-50%;top:-30%;width:200%;height:160%;background:linear-gradient(112deg,transparent 36%,var(--gl) 48%,var(--gl) 51%,transparent 64%);transform:translate3d(-6%,0,0)}
+.sh-b{left:-50%;top:-30%;width:200%;height:160%;opacity:0;background:linear-gradient(112deg,transparent 45%,var(--gl) 49.4%,var(--gl) 50%,transparent 53%)}
+.sh-cv{inset:0;background:var(--cv)}
+.sh-l,.sh-r{top:0;bottom:0;width:17%;opacity:0}
+.sh-l{left:0;background:linear-gradient(90deg,rgba(255,255,255,0) 4%,rgba(255,255,255,.85) 34%,rgba(255,255,255,0))}
+.sh-r{right:0;background:linear-gradient(270deg,rgba(255,255,255,0) 4%,rgba(255,255,255,.85) 34%,rgba(255,255,255,0))}
+.red .sh-l,.red .sh-r{filter:opacity(.5)}
+.graphite .sh-l,.graphite .sh-r{filter:opacity(.45)}
+.white .sh-l{background:linear-gradient(90deg,rgba(70,80,92,.3),rgba(70,80,92,0) 75%)}
+.white .sh-r{background:linear-gradient(270deg,rgba(70,80,92,.3),rgba(70,80,92,0) 75%)}
+/* a faint streak on the glass: kept weak so words stay easy to read */
+.screen .glare{position:absolute;z-index:5;left:-75%;top:-20%;width:250%;height:140%;background:linear-gradient(112deg,transparent 41%,rgba(255,255,255,.1) 48%,rgba(255,255,255,.1) 50%,transparent 57%)}
+.shine .glare{display:block}
+.metal .ring{display:block;position:absolute;inset:-.75u;z-index:-2;border-radius:50%;background:conic-gradient(from 20deg,#fff,var(--rim) 12%,var(--rimd) 25%,var(--rim) 38%,#fff 50%,var(--rim) 62%,var(--rimd) 75%,var(--rim) 88%,#fff)}
+.metal .cf{display:block;position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 200deg,var(--w0),var(--w2) 14%,var(--w1) 27%,var(--w0) 50%,var(--w2) 64%,var(--w1) 77%,var(--w0))}
+.metal .center::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:inset 0 0 1.4u rgba(0,0,0,.16)}
+.metal .center:active::after,.metal .center.p::after{background:rgba(0,0,0,.08);box-shadow:inset 0 .5u 1.6u rgba(0,0,0,.4)}
+/* originals: nothing extra at all unless Motion shine is on */
+.classic{--gl:rgba(255,255,255,.5);--w0:rgba(255,255,255,.6);--w2:rgba(60,70,82,.1)}
+.black.classic{--gl:rgba(255,255,255,.16);--w0:rgba(255,255,255,.13);--w2:rgba(0,0,0,.18)}
+.classic.shine .body,.classic.shine .wheel{isolation:isolate}
+.classic.shine .sheen{display:block;position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden}
+.classic .sh-rf,.classic .sh-cv{display:none}
+.black.classic .sh-l,.black.classic .sh-r{filter:opacity(.4)}
+.classic.shine .face{display:block;position:absolute;inset:0;z-index:-1;border-radius:50%;background:conic-gradient(from 12deg,var(--w0),var(--w2) 17%,var(--w0) 34%,var(--w2) 52%,var(--w0) 68%,var(--w2) 86%,var(--w0))}
 .metal .holdlbl{color:var(--ink);opacity:.8;text-shadow:0 1px 0 var(--inkhi)}
 .metal .hold{background:linear-gradient(var(--dk),var(--lo));box-shadow:inset 0 1px 2px rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.35)}
 .metal .hold .knob{background:linear-gradient(#fbfbfc,#c3c8cd)}
@@ -908,30 +936,39 @@ linear-gradient(162deg,#c93449 0%,#a82337 22%,#9a1e31 46%,#690f20 74%,#861829 10
 .metal .face{display:block;position:absolute;inset:0;z-index:-1;border-radius:50%;pointer-events:none;
 background:conic-gradient(from 12deg,var(--w0),var(--w1) 9%,var(--w2) 17%,var(--w1) 25%,var(--w0) 34%,var(--w1) 43%,var(--w2) 52%,var(--w1) 60%,var(--w0) 68%,var(--w1) 77%,var(--w2) 86%,var(--w1) 94%,var(--w0))}
 .metal .wheel::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 2px rgba(0,0,0,.28),inset 0 0 2u rgba(0,0,0,.1)}
-.silver{--w0:#eff0f1;--w1:#e0e2e4;--w2:#cfd2d6}
+.white{--w0:#fff;--w1:#f2f4f6;--w2:#dde2e7}
+.graphite{--w0:#55585d;--w1:#393c40;--w2:#222427}
+.satin{--w0:#eff0f1;--w1:#e0e2e4;--w2:#cfd2d6}
 .gold{--w0:#eadcbd;--w1:#dfcda6;--w2:#cfb888}
 .chrome{--w0:#f5f7f8;--w1:#cbd2d8;--w2:#929ba4}
 .red{--w0:#4b4e53;--w1:#36383c;--w2:#232528}
 .metal .g{color:var(--gk,var(--ink));text-shadow:0 1px 0 var(--inkhi)}
 .metal .g svg{fill:var(--gk,var(--ink))}
 .metal .wheel.p-menu .g-menu,.metal .wheel.p-prev .g-prev svg,.metal .wheel.p-next .g-next svg,.metal .wheel.p-play .g-play svg{color:var(--dk);fill:var(--dk)}
+.graphite .wheel.p-menu .g-menu,.graphite .wheel.p-prev .g-prev svg,.graphite .wheel.p-next .g-next svg,.graphite .wheel.p-play .g-play svg{color:#8fc4ff;fill:#8fc4ff}
+.white .wheel.p-menu .g-menu,.white .wheel.p-prev .g-prev svg,.white .wheel.p-next .g-next svg,.white .wheel.p-play .g-play svg{color:#8d949c;fill:#8d949c}
 .red .wheel.p-menu .g-menu,.red .wheel.p-prev .g-prev svg,.red .wheel.p-next .g-next svg,.red .wheel.p-play .g-play svg{color:#ff8b99;fill:#ff8b99}
-.metal .center{background:conic-gradient(from 200deg,var(--w0),var(--w2) 14%,var(--w1) 27%,var(--w0) 50%,var(--w2) 64%,var(--w1) 77%,var(--w0));box-shadow:0 0 0 1px rgba(25,30,36,.6),0 0 0 .5u var(--rim),0 0 0 .7u var(--rimd),inset 0 0 1.4u rgba(0,0,0,.16)}
-.metal .center:active,.metal .center.p{background:conic-gradient(from 200deg,var(--w1),var(--w2) 14%,var(--w1) 27%,var(--w1) 50%,var(--w2) 64%,var(--w1) 77%,var(--w1));box-shadow:0 0 0 1px rgba(25,30,36,.6),0 0 0 .5u var(--rim),0 0 0 .7u var(--rimd),inset 0 .5u 1.6u rgba(0,0,0,.4)}
+.metal .center{background:var(--w1);box-shadow:0 0 0 1px rgba(25,30,36,.6),0 0 0 .5u var(--rim),0 0 0 .7u var(--rimd)}
+.metal .center:active,.metal .center.p{background:var(--w1)}
+.white .center{box-shadow:0 0 0 1px rgba(60,68,78,.45),0 0 0 .5u var(--rim),0 0 0 .7u var(--rimd)}
+.white .wheel{box-shadow:0 0 0 1px rgba(60,68,78,.5),0 0 0 .75u var(--rim),0 0 0 1u var(--rimd),0 .8u 1.4u rgba(0,0,0,.2)}
 .brand{gap:1.7u;margin-top:3.8u}
 .brand .b-ch{height:9.2u}
 .brand .b-tx{display:block;height:4.7u}
 .edn{display:block;margin-top:1.1u;font-size:3.5u;line-height:1;font-weight:700;letter-spacing:.07em;text-align:center;white-space:nowrap}
-.black .edn{color:#d3d7db}
-.black .brand img{filter:brightness(1.5)}
-.splash .edn{margin-top:0;font-size:5u;color:#3b3e42}
-.metal .splash .edn{color:#f4f4f2}
+.classic .edn{display:none}
+.classic .brand{gap:1.3u}
+.classic .brand .b-ch{height:4.2u}
+.classic .brand .b-tx{height:3.1u}
+.metal .splash .edn{margin-top:0;font-size:5u;color:#f4f4f2}
 .exit::before{content:"";position:absolute;inset:-2.2u}
 .metal .brand{color:var(--ink);text-shadow:0 1px 0 var(--inkhi)}
 .metal .brand .b-ch{filter:var(--lf)}
 .metal .brand .b-tx{filter:var(--lf)}
 .metal .exit{color:#c8202f;box-shadow:inset 0 1px 0 #fff,0 0 0 1px rgba(0,0,0,.5),0 0 0 .35u var(--rim),0 1px 2px rgba(0,0,0,.4)}
 .gold .exit{background:radial-gradient(circle at 50% 32%,#fbf3e0 0%,#e0cda4 55%,#bda477 100%)}
+.graphite .exit{background:radial-gradient(circle at 50% 32%,#74777c 0%,#46494d 60%,#2a2c2f 100%);color:#ff6a75;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 1px rgba(0,0,0,.6),0 0 0 .35u var(--rim),0 1px 2px rgba(0,0,0,.5)}
+.graphite .hold{background:linear-gradient(#17181a,#3a3d41)}
 .red .exit{background:radial-gradient(circle at 50% 32%,#fff 0%,#dfe2e6 55%,#b4b9bf 100%)}
 /* dark screen */
 .metal .screen{background:#101114;color:#f2f2f0}
@@ -979,7 +1016,9 @@ background:conic-gradient(from 12deg,var(--w0),var(--w1) 9%,var(--w2) 17%,var(--
 .np.tall .ti:not(.mq) span{padding-right:0}
 `.replace(/(-?\d*\.?\d+)u\b/g, 'calc(var(--u) * $1)');
 
-const FINISHES = [['silver', 'Silver'], ['gold', 'Gold'], ['chrome', 'Chrome'], ['red', 'Crimson red'], ['black', 'Graphite black']];
+// 'silver' and 'black' stay the originals, so anyone who had chosen one keeps exactly that look
+const FINISHES = [['white', 'White'], ['satin', 'Satin silver'], ['gold', 'Gold'], ['chrome', 'Chrome'], ['red', 'Crimson red'], ['graphite', 'Graphite black'], ['silver', 'Classic silver'], ['black', 'Classic black']];
+const CLASSIC = ['silver', 'black'];
 // the click sound, shared by every Pip Player on the page
 const CLICK = { ac: null, want: 0, at: 0 };
 const calm = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -1014,7 +1053,7 @@ const ang = ((window.screen.orientation && window.screen.orientation.angle) || w
 const a = e.gamma * Math.cos(ang) + e.beta * Math.sin(ang);
 const b = e.beta * Math.cos(ang) - e.gamma * Math.sin(ang);
 if (!TILT.base || TILT.base.ang !== ang) TILT.base = { a, b, ang };
-const lim = (v) => Math.max(-1, Math.min(1, v / 28));
+const lim = (v) => Math.max(-1, Math.min(1, v / 24));
 TILT.tx = lim(a - TILT.base.a);
 TILT.ty = lim(b - TILT.base.b);
 // drift slowly towards however the device is being held now
@@ -1052,13 +1091,13 @@ this._sres = {};
 this._names = {};
 }
 
-static getStubConfig() { return { finish: 'silver' }; }
+static getStubConfig() { return { finish: 'white' }; }
 
 static getConfigElement() { return document.createElement(TAG + '-editor'); }
 
 setConfig(config) {
 if (!config || typeof config !== 'object') throw new Error('Pip Player: invalid configuration');
-this._config = Object.assign({ finish: 'silver', volume_step: 2, seek_step: 5, clicker: true, splash: true, max_width: 340, controls: false, fit_screen: false }, config);
+this._config = Object.assign({ finish: 'white', volume_step: 2, seek_step: 5, clicker: true, splash: true, max_width: 340, controls: false, fit_screen: false }, config);
 this._key = 'pip-player:' + (config.storage_key || 'default');
 this._localHold = !!this._ls('hold');
 DEV.cfg = this._config;
@@ -1168,14 +1207,28 @@ this._render();
 }).catch(() => { /* older HA: local copy only */ });
 }
 _clicker() { const v = this._pref('clicker'); return v === undefined ? this._config.clicker !== false : !!v; }
-_finish() { const v = this._pref('finish') || this._config.finish; return FINISHES.some((f) => f[0] === v) ? v : 'silver'; }
+_finish() { const v = this._pref('finish') || this._config.finish; return FINISHES.some((f) => f[0] === v) ? v : 'white'; }
+_classic() { return CLASSIC.includes(this._finish()); }
 _finName() { return FINISHES.find((f) => f[0] === this._finish())[1]; }
-_shineOn() { return !!this._pref('shine') && this._finish() !== 'black'; }
+_shineOn() { return !!this._pref('shine'); }
 _shine(x, y) {
 const el = this._el;
 if (!el || !el.sheen) return;
-el.sheen.style.transform = `translate3d(${(-6 + x * 24 + y * 9).toFixed(2)}%,0,0)`;
-el.face.style.transform = `rotate(${(x * 34 + y * 16).toFixed(2)}deg)`;
+const mv = (n, t) => { n.style.transform = t; };
+const up = (v) => Math.max(0, v).toFixed(2);
+// body: the reflection tips and slides, and two streaks cross it at different speeds
+mv(el.shrf, `translate3d(${(x * 4).toFixed(2)}%,${(y * 7 + x * 3).toFixed(2)}%,0) rotate(${(x * 7).toFixed(2)}deg)`);
+mv(el.sheen, `translate3d(${(-6 + x * 26 + y * 9).toFixed(2)}%,0,0)`);
+mv(el.shb, `translate3d(${(10 + x * 40 + y * 14).toFixed(2)}%,0,0)`);
+el.shb.style.opacity = Math.min(0.8, (Math.abs(x) + Math.abs(y)) * 2).toFixed(2);
+// rounded sides: the one turned towards the light brightens
+el.shl.style.opacity = up(-x);
+el.shr.style.opacity = up(x);
+// wheel, its bright rim, the centre button, and a faint streak on the glass
+mv(el.face, `rotate(${(x * 34 + y * 16).toFixed(2)}deg)`);
+mv(el.ring, `rotate(${(x * -60 + y * -24).toFixed(2)}deg)`);
+mv(el.cf, `rotate(${(x * -44 + y * -18).toFixed(2)}deg)`);
+mv(el.glare, `translate3d(${(x * 22 + y * 8).toFixed(2)}%,0,0)`);
 }
 async _toggleShine() {
 if (this._pref('shine')) { this._setPref('shine', false); TILT.sync(); return; }
@@ -1984,7 +2037,7 @@ if (id === 'settings') {
 return { title: 'Settings', items: [
 { label: 'Clicker', val: this._clicker() ? 'On' : 'Off', act: () => this._setPref('clicker', !this._clicker()) },
 { label: 'Finish', val: this._finName(), push: 'finish' },
-...(this._finish() !== 'black' ? [{ label: 'Motion shine', val: this._pref('shine') ? 'On' : 'Off', act: () => this._toggleShine() }] : []),
+{ label: 'Motion shine', val: this._pref('shine') ? 'On' : 'Off', act: () => this._toggleShine() },
 { label: 'Controls panel', val: this._ctlOn() ? 'On' : 'Off', act: () => this._setPref('controls', !this._ctlOn()) },
 ...(this._isAdmin() ? [{ label: 'Add Bluetooth speaker', push: 'bt' }] : []),
 { label: 'About', push: 'about' },
@@ -2440,7 +2493,7 @@ root.innerHTML = `<style>${CSS}</style>
 <ha-card>
 <div class="wrap">
 <div class="body" tabindex="0" aria-label="Pip Player">
-<div class="sheen" aria-hidden="true"><i></i></div>
+<div class="sheen" aria-hidden="true"><span class="sh-rf"></span><span class="sh-a"></span><span class="sh-b"></span><span class="sh-cv"></span><span class="sh-l"></span><span class="sh-r"></span></div>
 <span class="holdlbl">HOLD</span>
 <button class="hold" type="button" aria-label="Hold switch"><span class="knob"></span></button>
 <a class="maker" href="${GITHUB}" target="_blank" rel="noopener noreferrer" title="Made by 0xwilko - GitHub" aria-label="Made by 0xwilko - GitHub"><img src="${IMG.inf}" alt=""></a>
@@ -2465,16 +2518,17 @@ root.innerHTML = `<style>${CSS}</style>
 <div class="msg"></div>
 </div>
 </div>
+<div class="glare" aria-hidden="true"></div>
 <div class="toast"></div>
 <div class="splash"><img class="s-ch" src="${IMG.ch}" alt=""><img class="s-tx" src="${IMG.tx}" alt="Pip Player"><span class="edn">2027 EDITION</span></div>
 </div></div>
 <div class="wheel" role="group" aria-label="Click wheel">
-<span class="face" aria-hidden="true"></span>
+<span class="ring" aria-hidden="true"></span><span class="face" aria-hidden="true"></span>
 <span class="g g-menu">MENU</span>
 <span class="g g-prev">${ic(P.wPrev)}</span>
 <span class="g g-next">${ic(P.wNext)}</span>
 <span class="g g-play">${ic(P.wPlay)}</span>
-<button class="center" type="button" aria-label="Select"></button>
+<button class="center" type="button" aria-label="Select"><span class="cf" aria-hidden="true"></span></button>
 </div>
 <div class="brand"><img class="b-ch" src="${IMG.ch}" alt=""><div><img class="b-tx" src="${IMG.tx}" alt="Pip Player"><span class="edn">2027 EDITION</span></div></div>
 </div>
@@ -2497,7 +2551,7 @@ this._el = {
 wrap: q('.wrap'), body: q('.body'), hold: q('.hold'), hdrL: q('.hdr .l'), hdrT: q('.hdr .t'), hdrR: q('.hdr .r'),
 list: q('.list'), view: q('.view'), sbox: q('.sbox'), sin: q('.sin'), sclr: q('.sclr'), np: q('.np'), img: q('.art img'), ph: q('.art .ph'), ti: q('.ti'), tiS: q('.ti span'), ar: q('.ar'), al: q('.al'),
 prog: q('.prog'), pbar: q('.pbar'), fill: q('.pbar .fill'), knob: q('.knob2'), el: q('.times .el'), mid: q('.times .mid'), rm: q('.times .rm'),
-live: q('.livebox'), vfill: q('.vfill'), msg: q('.msg'), toast: q('.toast'), splash: q('.splash'), sheen: q('.sheen i'), face: q('.face'),
+live: q('.livebox'), vfill: q('.vfill'), msg: q('.msg'), toast: q('.toast'), splash: q('.splash'), sheen: q('.sh-a'), shb: q('.sh-b'), shrf: q('.sh-rf'), shl: q('.sh-l'), shr: q('.sh-r'), face: q('.face'), ring: q('.ring'), cf: q('.cf'), glare: q('.glare'),
 wheel: q('.wheel'), center: q('.center'), spk: q('.s-spk'), pl: q('.s-pl'), tr: q('.s-tr'), vol: q('.s-vol'), pct: q('.pct'),
 pRadio: q('.p-radio'), pShuf: q('.p-shuf'), pRep: q('.p-rep'), ctl: q('.ctl'), safe: q('.safe'), safet: q('.safet'), exit: q('.exit'), card: q('ha-card'),
 };
@@ -2539,7 +2593,7 @@ let sh = 60;
 if (this._config.fit_screen) {
 // size the player to the visible screen so it never needs scrolling
 // top, bezel, gap, wheel, then the logo with the edition under it and the bottom edge
-const fixed = 7 + 3 + 6.4 + 66 + 3.8 + 9.3 + (this._finish() === 'black' ? 4.2 : 4.4);
+const fixed = 7 + 3 + 6.4 + 66 + 3.8 + (this._classic() ? 4.2 + 4.2 : 9.3 + 4.4);
 const top = this.getBoundingClientRect().top + (window.scrollY || 0);
 const safe = el.safe ? el.safe.offsetHeight : 0;
 // header hidden (kiosk): keep clear of the phone's status bar / camera notch
@@ -2599,9 +2653,11 @@ const fin = this._finish();
 if (el.wrap._fin !== fin) {
 el.wrap._fin = fin;
 FINISHES.forEach(([f]) => el.wrap.classList.toggle(f, f === fin));
-el.wrap.classList.toggle('metal', fin !== 'black');
+el.wrap.classList.toggle('classic', this._classic());
+el.wrap.classList.toggle('metal', !this._classic());
 setTimeout(() => this._applyWidth(), 0);
 }
+el.wrap.classList.toggle('shine', this._shineOn());
 el.wrap.classList.toggle('held', this._holdOn());
 el.wrap.classList.toggle('blocked', this._blocked());
 el.wrap.classList.toggle('hasexit', !!this._config.exit_button);
@@ -2791,7 +2847,7 @@ this._setHTML(el.pRep, `${ic(rep === 'one' ? P.repeatOne : P.repeat)}<span>${rep
 }
 
 /* ---------- card editor (point-and-click options) ---------- */
-const ED_DEF = { this_device: true, finish: 'silver', fit_screen: false, max_width: 340, splash: true, maker: true, clicker: true, controls: false, exit_button: false, volume_step: 2, seek_step: 5 };
+const ED_DEF = { this_device: true, finish: 'white', fit_screen: false, max_width: 340, splash: true, maker: true, clicker: true, controls: false, exit_button: false, volume_step: 2, seek_step: 5 };
 const ED_OPT = ['default_player', 'exit_path', 'lock_entity', 'storage_key', 'mass_entry_id', 'sendspin_url'];
 const ED_MASS = { integration: 'music_assistant', domain: 'media_player' };
 const ED_SCHEMA = [
@@ -2799,7 +2855,7 @@ const ED_SCHEMA = [
 { name: 'default_player', selector: { entity: { filter: ED_MASS } } },
 { name: 'this_device', selector: { boolean: {} } },
 { name: '', type: 'expandable', title: 'Look', icon: 'mdi:palette-outline', schema: [
-{ name: 'finish', selector: { select: { mode: 'dropdown', options: [{ value: 'silver', label: 'Silver (satin)' }, { value: 'gold', label: 'Gold (champagne)' }, { value: 'chrome', label: 'Chrome (polished)' }, { value: 'red', label: 'Crimson red' }, { value: 'black', label: 'Black (graphite)' }] } } },
+{ name: 'finish', selector: { select: { mode: 'dropdown', options: FINISHES.map(([value, label]) => ({ value, label })) } } },
 { name: '', type: 'grid', schema: [
 { name: 'fit_screen', selector: { boolean: {} } },
 { name: 'max_width', selector: { number: { min: 240, max: 900, step: 10, mode: 'box', unit_of_measurement: 'px' } } },

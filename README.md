@@ -15,7 +15,7 @@ Spin the wheel to scroll and change the volume, press the buttons to skip and pl
 ## Features
 
 - **This device:** play on the phone, tablet or computer you're holding, through its speaker, wired headphones or Bluetooth earbuds. Works on home Wi-Fi and on mobile data, and carries on by itself when you walk out of Wi-Fi range or swap headphones.
-- A metal player body in satin silver, champagne gold, polished chrome or crimson red (or graphite black), with a working click wheel: turn it to scroll menus or change the volume, press MENU, ⏮, ⏭, ▶❚❚ and the centre button.
+- A 2027 Edition player body in white, satin silver, champagne gold, polished chrome, crimson red or graphite black (or the original Classic silver and Classic black), with a working click wheel: turn it to scroll menus or change the volume, press MENU, ⏮, ⏭, ▶❚❚ and the centre button.
 - Now Playing screen with album art, title, artist, album and a progress bar. Tap the screen to play or pause.
 - Playlists, radio stations and speakers, all from Music Assistant.
 - A mute symbol shows when a speaker is muted. Mute it from the menu, and turning the volume brings the sound back.
@@ -26,7 +26,7 @@ Spin the wheel to scroll and change the volume, press the buttons to skip and pl
 - Full-screen phone mode that fits the screen exactly, with a power button to leave.
 - Click sounds (and a light tap on iPhone with iOS 18 or later), saved per person in Home Assistant.
 - Point-and-click options screen when you edit the card, so no YAML is needed.
-- Settings menu with finish, motion shine (tilt your phone and the light moves across the metal; needs a secure https address), clicker, an optional classic control panel, an add a Bluetooth speaker helper, About and the version history.
+- Settings menu with finish, motion shine (tilt your phone and the light moves across the player; needs a secure https address), clicker, an optional classic control panel, an add a Bluetooth speaker helper, About and the version history.
 
 ## What you need
 
@@ -125,7 +125,7 @@ All of these can be set in the card's options screen, except `admin_ids` and `de
 | `exit_path` | back | Page to open when the power button is pressed, for example `/lovelace/0`. |
 | `lock_entity` | none | An `input_boolean` used by the Hold switch as an admin lock on this card. |
 | `admin_ids` | Home Assistant admins | User IDs allowed to move the Hold switch when `lock_entity` is set. |
-| `finish` | `silver` | `silver`, `gold`, `chrome`, `red` or `black`. Each person can change it in Settings. |
+| `finish` | `white` | `white`, `satin`, `gold`, `chrome`, `red` or `graphite`, or the originals: `silver` (Classic silver) and `black` (Classic black). Each person can change it in Settings. |
 | `clicker` | `true` | Click sounds. Each person can turn them off in Settings. |
 | `controls` | `false` | Shows a classic control panel under the player. |
 | `volume_step` | `2` | Volume change per wheel click, in percent. |
@@ -174,9 +174,9 @@ Use only one of them for a given speaker. Admins can open either app from Pip Pl
 
 ## More pictures
 
-| Black finish | Speakers |
+| Classic black | Speakers |
 | --- | --- |
-| ![Black finish](images/black.jpg) | ![Speakers](images/speakers.jpg) |
+| ![Classic black](images/black.jpg) | ![Speakers](images/speakers.jpg) |
 
 ## About
 
