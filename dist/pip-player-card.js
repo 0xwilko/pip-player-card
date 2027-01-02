@@ -5,7 +5,7 @@
 const TAG = 'pip-player-card';
 if (customElements.get(TAG)) return;
 const VERSION = '1.12.0';
-const BUILD = 'test 2'; // shown beside the version while testing; empty for a release
+const BUILD = 'test 3'; // shown beside the version while testing; empty for a release
 
 const P = {
 play: 'M8 5v14l11-7z',
@@ -38,7 +38,7 @@ discord: 'https://discord.com/users/1346380954897354782',
 };
 // version history, newest first - add an entry with every new version
 const CHANGES = [
-['1.12.0','2 Jan 2027',['2027 Edition: four metal finishes, each with a dark screen. Satin silver, champagne gold, polished chrome and crimson red. Graphite black is still there, now marked 2027 Edition too.','Pick your finish in Settings, Finish.','New Motion shine setting: tilt your phone or tablet and the light moves across the metal. Off until you turn it on. It needs a secure (https) address.','Hold the centre button for 3 seconds to open Settings from anywhere.','Song titles now sit in the middle on the tall player.']],
+['1.12.0','2 Jan 2027',['2027 Edition: four metal finishes, each with a dark screen. Satin silver, champagne gold, polished chrome and crimson red. Graphite black is still there, now marked 2027 Edition too.','Pick your finish in Settings, Finish.','New Motion shine setting: tilt your phone or tablet and the light moves across the metal. Off until you turn it on. It needs a secure (https) address.','Hold the centre button for 3 seconds to open Settings from anywhere.','Click sounds are ready sooner when the player opens, and the centre button clicks the moment you press it.','Song titles now sit in the middle on the tall player.']],
 ['1.11.6','31 Dec 2026',['This device, on a computer: fixed the sound breaking up or dropping out in Chrome and Edge. Pip Player was lining up far more music in advance than the browser could comfortably handle. It now uses much less of the computer\'s power while playing.']],
 ['1.11.5','5 Dec 2026',['This device stays the same speaker, with the same name and volume, after the app\'s cache is cleared. Pip Player also goes back to the speaker you last picked, instead of the dashboard\'s start speaker.','Spotify can only play on one speaker at a time. Pip Player now frees it from a speaker that is paused or stopped, and if Spotify is playing on another speaker it asks straight away, instead of waiting.','Pressing play again while music is starting no longer queues up extra requests.','Move it here now works when this speaker had a song paused.','Pick another speaker and press play: the music you were playing moves there. An empty speaker now says so instead of "Couldn\'t do that".','This device no longer pauses and restarts over and over when the phone\'s sound keeps changing.']],
 ['1.11.4','27 Nov 2026',['This device: no more kick at the start of each song. The phone\'s sound now keeps running between songs instead of stopping and restarting, and each song is given a little more time to arrive.','This device: fixed songs sometimes having no sound after skipping.']],
@@ -980,6 +980,8 @@ background:conic-gradient(from 12deg,var(--w0),var(--w1) 9%,var(--w2) 17%,var(--
 `.replace(/(-?\d*\.?\d+)u\b/g, 'calc(var(--u) * $1)');
 
 const FINISHES = [['silver', 'Silver'], ['gold', 'Gold'], ['chrome', 'Chrome'], ['red', 'Crimson red'], ['black', 'Graphite black']];
+// the click sound, shared by every Pip Player on the page
+const CLICK = { ac: null, want: 0, at: 0 };
 const calm = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 
 /* ---------- Motion shine ----------
@@ -1029,7 +1031,11 @@ if (near) { TILT.x = TILT.tx; TILT.y = TILT.ty; }
 TILT.cards.forEach((c) => c._shine(TILT.x, TILT.y));
 if (!near) TILT.go();
 };
-document.addEventListener('visibilitychange', () => TILT.sync());
+document.addEventListener('visibilitychange', () => {
+TILT.sync();
+// back from another app: wake the click sound again
+if (!document.hidden) TILT.cards.forEach((c) => { if (c._built) c._audioUnlock(); });
+});
 
 class PipPlayerCard extends HTMLElement {
 constructor() {
@@ -1069,7 +1075,7 @@ if (!DEV.entity) { const saved = devLs('entity'); if (saved && h.states[saved]) 
 this._loadPrefs();
 const now = Date.now();
 try { this._maIds().forEach((x) => { if ((!old || old.states[x] !== h.states[x]) && this._live(h.states[x])) PIPSEEN[x] = now; }); } catch (e) { /* ignore */ }
-if (!this._built) { this._build(); this._render(); return; }
+if (!this._built) { this._build(); this._render(); this._audioUnlock(); return; }
 if (!old) { this._render(); return; }
 const ids = this._playerIds();
 if (this._config.lock_entity) ids.push(this._config.lock_entity);
@@ -1176,7 +1182,7 @@ if (this._pref('shine')) { this._setPref('shine', false); TILT.sync(); return; }
 // browsers hide the sensor completely on a plain http address, even on a phone that has one
 if (!window.isSecureContext) { this._toast('Needs a secure https address', 3000); return; }
 if (!TILT.has()) { this._toast('No tilt sensor here', 2200); return; }
-if (calm()) { this._toast('Reduce Motion is on', 2200); return; }
+if (calm()) { this._toast('Turn off Reduce Motion first', 3000); return; }
 // ask first, while this is still the tap itself
 const ok = await TILT.ask();
 if (!ok) { this._toast('Motion not allowed', 2500); this._render(); return; }
@@ -2030,12 +2036,12 @@ while (items[s] && items[s].info && s + dir >= 0 && s + dir < n) s += dir;
 if (items[s] && items[s].info) s = top.sel || 0;
 if (s !== top.sel) { top.sel = s; this._clickSound(); this._scrollSel = true; this._render(); }
 }
-_press(zone) {
+_press(zone, clicked) {
 if (this._frozen()) return this._held();
 const top = this._top();
 const inMenu = top.id !== 'np';
 if (this._blocked() && (zone === 'play' || (!inMenu && (zone === 'prev' || zone === 'next')))) return this._held();
-this._clickSound();
+if (!clicked) this._clickSound();
 this._flashZone(zone);
 // in the menus the wheel does all the navigating: back = MENU, forward = select
 if (inMenu && zone === 'prev') zone = 'menu';
@@ -2195,16 +2201,19 @@ w.classList.add('p-' + zone);
 setTimeout(() => w.classList.remove('p-' + zone), 160);
 }
 _audio() {
+// one sound engine for the whole page: a new one each time the player opens has to start from cold
 const C = window.AudioContext || window.webkitAudioContext;
-return C ? (this._ac || (this._ac = new C())) : null;
+return C ? (CLICK.ac || (CLICK.ac = new C({ latencyHint: 'interactive' }))) : null;
 }
-// phones only allow sound after a real touch: wake the audio on the first one
+// Get the click sound running before it is needed: when the player opens (the Home Assistant app may
+// allow that), and again on every touch, as browsers only allow sound after a real one.
 _audioUnlock() {
 if (!this._clicker()) return;
 try {
 const ctx = this._audio();
 if (!ctx || ctx.state === 'running') return;
-ctx.resume();
+const p = ctx.resume();
+if (p && p.catch) p.catch(() => { /* not allowed yet */ });
 const s = ctx.createBufferSource();
 s.buffer = ctx.createBuffer(1, 1, 22050);
 s.connect(ctx.destination);
@@ -2229,12 +2238,26 @@ this.shadowRoot.appendChild(l);
 l.click();
 } catch (e) { /* ignore */ }
 }
+// true when the click was heard straight away (or clicks are switched off)
 _clickSound() {
-if (!this._clicker()) return;
+if (!this._clicker()) return true;
+let now = false;
 try {
 const ctx = this._audio();
-if (ctx) {
-if (ctx.state !== 'running') ctx.resume();
+if (ctx && ctx.state === 'running') { this._beep(ctx); now = true; }
+else if (ctx) {
+// still waking up: play this click if it is ready in time, never a late burst of old ones
+const t0 = Date.now();
+CLICK.want = t0;
+const p = ctx.resume();
+if (p && p.then) p.then(() => { if (CLICK.want === t0 && Date.now() - t0 < 250) this._beep(ctx); }).catch(() => { /* not allowed yet */ });
+}
+} catch (e) { /* no audio */ }
+try { if (navigator.vibrate) navigator.vibrate(3); else if (/iP(hone|ad|od)/.test(navigator.userAgent)) this._tap(); } catch (e) { /* ignore */ }
+return now;
+}
+_beep(ctx) {
+CLICK.at = Date.now();
 const t = ctx.currentTime;
 const o = ctx.createOscillator();
 const g = ctx.createGain();
@@ -2247,9 +2270,6 @@ o.connect(g);
 g.connect(ctx.destination);
 o.start(t);
 o.stop(t + 0.016);
-}
-} catch (e) { /* no audio */ }
-try { if (navigator.vibrate) navigator.vibrate(3); else if (/iP(hone|ad|od)/.test(navigator.userAgent)) this._tap(); } catch (e) { /* ignore */ }
 }
 _ang(e) { return (Math.atan2(e.clientY - this._wc.y, e.clientX - this._wc.x) * 180) / Math.PI; }
 _zone(a) {
@@ -2307,20 +2327,25 @@ while (this._wacc >= step) { this._wacc -= step; this._tick(inv); }
 while (this._wacc <= -step) { this._wacc += step; this._tick(-inv); }
 }, { passive: false });
 // hold the centre button for 3 seconds to open Settings; letting go sooner is a normal press
-let cT = 0, cLong = false;
+let cT = 0, cLong = false, cSnd = false;
 const cEnd = () => { clearTimeout(cT); cT = 0; };
 el.center.addEventListener('pointerdown', (e) => {
 if (e.button > 0 || e.isPrimary === false) return;
 cEnd();
 cLong = false;
+// click as the button goes down, so it is never silent while held
+cSnd = !this._frozen() && this._clickSound();
 cT = setTimeout(() => { cT = 0; cLong = true; this._openSettings(); }, 3000);
 });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => el.center.addEventListener(t, cEnd));
 el.center.addEventListener('contextmenu', (e) => e.preventDefault());
 el.center.addEventListener('click', (e) => {
 e.stopPropagation();
+// the first press can wake the sound between press and release: still only one click
+const snd = cSnd || Date.now() - CLICK.at < 200;
+cSnd = false;
 if (cLong) { cLong = false; return; }
-this._press('center');
+this._press('center', snd);
 });
 el.hold.addEventListener('click', () => this._toggleHold());
 el.exit.addEventListener('click', () => this._exit());
@@ -2332,6 +2357,7 @@ if (TILT.asked || TILT.ok || !this._shineOn() || !TILT.needsAsk()) return;
 TILT.asked = true;
 TILT.ask().then((ok) => { if (ok) { TILT.on = false; TILT.sync(); } });
 }, true);
+el.body.addEventListener('pointerdown', () => this._audioUnlock(), true);
 el.body.addEventListener('touchend', wake, { passive: true });
 el.body.addEventListener('pointerup', wake);
 const sin = el.sin;
