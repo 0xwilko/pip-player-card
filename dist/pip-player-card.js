@@ -5,7 +5,7 @@
 const TAG = 'pip-player-card';
 if (customElements.get(TAG)) return;
 const VERSION = '1.12.0';
-const BUILD = 'test 4'; // shown beside the version while testing; empty for a release
+const BUILD = 'test 5'; // shown beside the version while testing; empty for a release
 
 const P = {
 play: 'M8 5v14l11-7z',
@@ -38,7 +38,7 @@ discord: 'https://discord.com/users/1346380954897354782',
 };
 // version history, newest first - add an entry with every new version
 const CHANGES = [
-['1.12.0','2 Jan 2027',['2027 Edition: six new finishes with a dark screen. White (the new default), satin silver, champagne gold, polished chrome, crimson red and graphite black.','The original silver and black are still here, as Classic silver and Classic black. Pick any of them in Settings, Finish.','New Motion shine setting: tilt your phone or tablet and the light moves across the player. Off until you turn it on. It needs a secure (https) address.','Hold the centre button for 3 seconds to open Settings from anywhere.','Click sounds are ready sooner when the player opens, and the centre button clicks the moment you press it.','Song titles now sit in the middle on the tall player.']],
+['1.12.0','2 Jan 2027',['2027 Edition: nine new finishes with a dark screen. White (the new default), satin silver, champagne gold, polished chrome, crimson red, sky blue, lime green, hot pink and graphite black.','The original silver and black are still here, as Classic silver and Classic black. Pick any of them in Settings, Finish.','New Motion shine setting: tilt your phone or tablet and the light moves across the player. Off until you turn it on. It needs a secure (https) address.','Hold the centre button for 3 seconds to open Settings from anywhere.','Click sounds are ready sooner when the player opens, and the centre button clicks the moment you press it.','New Help in Settings: how to use every part of the player.','New Add to Home Screen in Settings: put a Pip Player icon on your phone or tablet.','If Motion shine needs your secure address, Pip Player offers to open it for you.','Hold ⏭ or ⏮ on Now Playing to fast-forward or rewind.','Hold ▶❚❚ to leave the player, if it has a power button. With nothing playing, press ▶❚❚ on a highlighted playlist, song or station to play it.','Long lists scroll smoothly, and speed up the longer you keep spinning.','Menus slide as you move through them.','Fixed: quick presses of ⏭ or ⏮ were lost.','Fixed: turning the volume and switching speaker straight after could change the volume of the new speaker.','Fixed: scrubbing could jump back, or carry on into the next song.','Fixed: changing a setting could undo one saved earlier or on another device.','Song titles now sit in the middle on the tall player.']],
 ['1.11.6','31 Dec 2026',['This device, on a computer: fixed the sound breaking up or dropping out in Chrome and Edge. Pip Player was lining up far more music in advance than the browser could comfortably handle. It now uses much less of the computer\'s power while playing.']],
 ['1.11.5','5 Dec 2026',['This device stays the same speaker, with the same name and volume, after the app\'s cache is cleared. Pip Player also goes back to the speaker you last picked, instead of the dashboard\'s start speaker.','Spotify can only play on one speaker at a time. Pip Player now frees it from a speaker that is paused or stopped, and if Spotify is playing on another speaker it asks straight away, instead of waiting.','Pressing play again while music is starting no longer queues up extra requests.','Move it here now works when this speaker had a song paused.','Pick another speaker and press play: the music you were playing moves there. An empty speaker now says so instead of "Couldn\'t do that".','This device no longer pauses and restarts over and over when the phone\'s sound keeps changing.']],
 ['1.11.4','27 Nov 2026',['This device: no more kick at the start of each song. The phone\'s sound now keeps running between songs instead of stopping and restarting, and each song is given a little more time to arrive.','This device: fixed songs sometimes having no sound after skipping.']],
@@ -735,6 +735,7 @@ background:linear-gradient(#b9bdc3,#9ea3aa);box-shadow:inset 0 1px 2px rgba(0,0,
 .row.hd,.row.sel.hd{height:5.4u;font-size:2.9u;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:#5f6670;background:linear-gradient(#eff1f4,#e1e4e8);border-top:1px solid #d3d7dc;border-bottom:1px solid #d3d7dc}
 .row.txt,.row.sel.txt{height:auto;white-space:normal;line-height:1.35;padding-top:1.2u;padding-bottom:1.2u;font-size:3.4u;font-weight:500;color:#2f3439;background:none;text-shadow:none;cursor:default}
 .row.txt .lbl{white-space:normal}
+.row.info .lbl svg{display:inline-block;width:1.35em;height:1.35em;margin:0;vertical-align:-.34em;fill:currentColor}
 .row.logo,.row.sel.logo{height:auto;justify-content:center;gap:1.8u;padding:2.6u 0 1.4u;background:none}
 .row.logo img{display:block;width:auto}
 .row.logo .l-ch{height:9u}
@@ -883,6 +884,9 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 -2px 3px rgba(0,0,0,.45),
 .metal{--cv:linear-gradient(90deg,var(--dk) 0%,var(--hi) 2.6%,var(--mid) 6.5%,transparent 15%,transparent 85%,var(--mid) 93.5%,var(--hi) 97%,var(--dk) 100%);--rf:linear-gradient(168deg,var(--hi) 20%,var(--mid) 35%,var(--mid) 47%,var(--lo) 63%,var(--mid) 80%);--hi:#f3f4f5;--mid:#d7dadd;--lo:#c2c6cb;--dk:#8c9299;--ink:#3b3e42;--inkhi:rgba(255,255,255,.55);--bar:linear-gradient(#fbfbfc,#b9bec4);--sel:linear-gradient(#f4f5f6,#b6bbc1);--selt:#141517;--rim:#e9ecef;--rimd:#6b727a;--lf:brightness(.66) contrast(1.4);--gl:rgba(255,255,255,.34);--gr:.16}
 .white{--hi:#fff;--mid:#f5f6f7;--lo:#e3e6ea;--dk:#b4bac1;--ink:#3a3d42;--inkhi:#fff;--rim:#fff;--rimd:#9aa1a9;--gl:rgba(255,255,255,.95);--gr:0;--lf:brightness(.62) contrast(1.4);--cv:linear-gradient(90deg,#aab0b8 0%,#d9dde1 1.6%,#f4f5f7 4.5%,#fff 8%,rgba(255,255,255,0) 17%,rgba(255,255,255,0) 83%,#fff 92%,#f4f5f7 95.5%,#d9dde1 98.4%,#aab0b8 100%);--rf:linear-gradient(166deg,#fff 20%,#fbfcfc 32%,#eceff2 42%,#fdfdfe 49%,#fff 54%,#e2e6ea 64%,#eff1f3 71%,#fcfcfd 80%)}
 .graphite{--hi:#85898f;--mid:#4d5055;--lo:#2c2e32;--dk:#101113;--ink:#e8eaec;--inkhi:rgba(0,0,0,.6);--rim:#d5d9dd;--rimd:#33363a;--gl:rgba(255,255,255,.2);--gr:.2;--lf:brightness(1.7) contrast(.95)}
+.blue{--hi:#7fcdf6;--mid:#3fa9e0;--lo:#1f80b8;--dk:#0e4d75;--ink:#0b2c42;--inkhi:rgba(255,255,255,.35);--bar:linear-gradient(#d3effd,#62bdea);--sel:linear-gradient(#8ed3f6,#3a9fd6);--selt:#04202f;--gl:rgba(225,246,255,.34);--gr:.16;--lf:brightness(.5) contrast(1.4)}
+.green{--hi:#c5ea6c;--mid:#93ca35;--lo:#6a9f1c;--dk:#3e610c;--ink:#22330a;--inkhi:rgba(255,255,255,.35);--bar:linear-gradient(#e9f9c0,#a5d84b);--sel:linear-gradient(#cdee83,#8bc42f);--selt:#182600;--gl:rgba(247,255,222,.36);--gr:.16;--lf:brightness(.5) contrast(1.4)}
+.pink{--hi:#fa9ccb;--mid:#e9559e;--lo:#c02e78;--dk:#751545;--ink:#3f0a26;--inkhi:rgba(255,255,255,.32);--bar:linear-gradient(#ffdcec,#f48cbf);--sel:linear-gradient(#fa9ecc,#dd4792);--selt:#33051d;--gl:rgba(255,226,241,.34);--gr:.16;--lf:brightness(.5) contrast(1.4)}
 .gold{--hi:#eee2c8;--mid:#d8c49b;--lo:#bda477;--dk:#8d7549;--ink:#42351f;--inkhi:rgba(255,248,228,.5);--bar:linear-gradient(#f3e4c2,#c9a968);--sel:linear-gradient(#f0e2c0,#c8ab6e);--selt:#211804;--rim:#f6ead0;--rimd:#8a7247;--lf:sepia(.75) saturate(1.5) brightness(.58) contrast(1.4);--gl:rgba(255,246,222,.36)}
 .chrome{--hi:#f5f7f8;--mid:#dce1e5;--lo:#a9b1b8;--dk:#4c535b;--ink:#1d2126;--inkhi:rgba(255,255,255,.6);--rim:#fff;--rimd:#3b4249;--lf:brightness(.5) contrast(1.5);--gl:rgba(255,255,255,.5);--gr:0}
 .red{--hi:#e94b5c;--mid:#a82337;--lo:#841729;--dk:#4e0a17;--ink:#f3eeee;--inkhi:rgba(0,0,0,.45);--bar:linear-gradient(#fdf3e6,#d9c7b2);--sel:linear-gradient(#cf3a4f,#8f1b2e);--selt:#fff;--rim:#eef0f2;--rimd:#777d84;--lf:brightness(1.75) contrast(.9);--gl:rgba(255,150,160,.34);--gr:.2}
@@ -937,6 +941,7 @@ background:var(--cv),var(--mid)}
 background:conic-gradient(from 12deg,var(--w0),var(--w1) 9%,var(--w2) 17%,var(--w1) 25%,var(--w0) 34%,var(--w1) 43%,var(--w2) 52%,var(--w1) 60%,var(--w0) 68%,var(--w1) 77%,var(--w2) 86%,var(--w1) 94%,var(--w0))}
 .metal .wheel::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;box-shadow:inset 0 1px 1px rgba(255,255,255,.45),inset 0 -1px 2px rgba(0,0,0,.28),inset 0 0 2u rgba(0,0,0,.1)}
 .white{--w0:#fff;--w1:#f2f4f6;--w2:#dde2e7}
+.blue,.green,.pink{--w0:#f8f9fa;--w1:#e6e9ec;--w2:#d0d5da;--gk:#3c4248}
 .graphite{--w0:#55585d;--w1:#393c40;--w2:#222427}
 .satin{--w0:#eff0f1;--w1:#e0e2e4;--w2:#cfd2d6}
 .gold{--w0:#eadcbd;--w1:#dfcda6;--w2:#cfb888}
@@ -970,6 +975,7 @@ background:conic-gradient(from 12deg,var(--w0),var(--w1) 9%,var(--w2) 17%,var(--
 .graphite .exit{background:radial-gradient(circle at 50% 32%,#74777c 0%,#46494d 60%,#2a2c2f 100%);color:#ff6a75;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 1px rgba(0,0,0,.6),0 0 0 .35u var(--rim),0 1px 2px rgba(0,0,0,.5)}
 .graphite .hold{background:linear-gradient(#17181a,#3a3d41)}
 .red .exit{background:radial-gradient(circle at 50% 32%,#fff 0%,#dfe2e6 55%,#b4b9bf 100%)}
+.blue .wheel .g,.green .wheel .g,.pink .wheel .g{text-shadow:0 1px 0 #fff}
 /* dark screen */
 .metal .screen{background:#101114;color:#f2f2f0}
 .metal .screen::after{opacity:.3}
@@ -1017,8 +1023,10 @@ background:conic-gradient(from 12deg,var(--w0),var(--w1) 9%,var(--w2) 17%,var(--
 `.replace(/(-?\d*\.?\d+)u\b/g, 'calc(var(--u) * $1)');
 
 // 'silver' and 'black' stay the originals, so anyone who had chosen one keeps exactly that look
-const FINISHES = [['white', 'White'], ['satin', 'Satin silver'], ['gold', 'Gold'], ['chrome', 'Chrome'], ['red', 'Crimson red'], ['graphite', 'Graphite black'], ['silver', 'Classic silver'], ['black', 'Classic black']];
+const FINISHES = [['white', 'White'], ['satin', 'Satin silver'], ['gold', 'Gold'], ['chrome', 'Chrome'], ['red', 'Crimson red'], ['blue', 'Sky blue'], ['green', 'Lime green'], ['pink', 'Hot pink'], ['graphite', 'Graphite black'], ['silver', 'Classic silver'], ['black', 'Classic black']];
 const CLASSIC = ['silver', 'black'];
+// button signs in help text, drawn with the player's own icons (phones turn the characters into emoji)
+const signs = (t) => t.replace(/▶❚❚|❚❚|▶|⏭|⏮/g, (c) => ic({ '▶❚❚': P.wPlay, '❚❚': P.pause, '▶': P.play, '⏭': P.wNext, '⏮': P.wPrev }[c]));
 // the click sound, shared by every Pip Player on the page
 const CLICK = { ac: null, want: 0, at: 0 };
 const calm = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -1075,6 +1083,40 @@ TILT.sync();
 // back from another app: wake the click sound again
 if (!document.hidden) TILT.cards.forEach((c) => { if (c._built) c._audioUnlock(); });
 });
+
+/* ---------- icon on the home screen ----------
+* Home Assistant tells phones that any icon added from its pages should open the main dashboard.
+* While the Add to Home Screen page is showing (in a browser), the page describes itself as Pip
+* Player instead, so the icon opens this page with its own picture. Put back as it was afterwards. */
+const inApp = () => !!(window.externalApp || window.externalAppV2 || (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.getExternalAuth));
+const isApple = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = () => /Android/i.test(navigator.userAgent);
+const HOME = { undo: null };
+const homePage = (on) => {
+if (!on) { if (HOME.undo) { HOME.undo.forEach((f) => f()); HOME.undo = null; } return; }
+if (HOME.undo) return;
+const undo = HOME.undo = [];
+const head = document.head;
+const pic = devBase() + 'pip-player-icon.png?v=' + VERSION;
+head.querySelectorAll('link[rel="manifest"],link[rel~="icon"],link[rel="apple-touch-icon"]').forEach((l) => {
+const next = l.nextSibling;
+l.remove();
+undo.push(() => head.insertBefore(l, next && next.parentNode === head ? next : null));
+});
+undo.reverse();
+['icon', 'apple-touch-icon'].forEach((rel) => {
+const l = document.createElement('link');
+l.rel = rel; l.href = pic;
+if (rel === 'icon') { l.type = 'image/png'; l.sizes = '384x384'; }
+head.appendChild(l);
+undo.push(() => l.remove());
+});
+const m = head.querySelector('meta[name="apple-mobile-web-app-title"]');
+if (m) { const was = m.content; m.content = 'Pip Player'; undo.push(() => { m.content = was; }); }
+const t = document.title;
+document.title = 'Pip Player';
+undo.push(() => { if (document.title === 'Pip Player') document.title = t; });
+};
 
 class PipPlayerCard extends HTMLElement {
 constructor() {
@@ -1157,9 +1199,11 @@ setTimeout(() => { if (this._config && this._config.fit_screen) { try { window.s
 }
 disconnectedCallback() {
 DEV.cards.delete(this);
+homePage(false);
 TILT.cards.delete(this);
 TILT.sync();
 clearInterval(this._timer);
+this._windStop();
 this._timer = null;
 if (this._onResize) window.removeEventListener('resize', this._onResize);
 }
@@ -1181,21 +1225,47 @@ _pref(k) { if (!this._prefs) this._prefs = this._ls('prefs') || {}; return this.
 _setPref(k, v) {
 if (!this._prefs) this._prefs = this._ls('prefs') || {};
 this._prefs = Object.assign({}, this._prefs, { [k]: v });
-this._prefsDirty = true;
+// kept until the server has it, even if the app is closed straight away
+this._dirty = Object.assign({}, this._ls('unsaved'), this._dirty, { [k]: v });
+this._ls('unsaved', this._dirty);
 this._ls('prefs', this._prefs);
+this._saveQ = (this._saveQ || Promise.resolve()).then(() => this._savePrefs());
+}
+// Save only what was changed here, on top of the latest from the server, so a change made on
+// another phone or tablet (or not loaded yet) is never undone.
+async _savePrefs() {
 const h = this._hass;
-if (h && h.callWS) h.callWS({ type: 'frontend/set_user_data', key: this._prefKey(), value: this._prefs }).catch(() => { /* kept locally */ });
+const mine = this._dirty || {};
+if (!h || !h.callWS || !Object.keys(mine).length) return;
+try {
+const key = this._prefKey();
+const r = await h.callWS({ type: 'frontend/get_user_data', key });
+// nothing on the server yet: start from what this device has
+const v = r && r.value && typeof r.value === 'object' ? r.value : this._prefs || {};
+const next = Object.assign({}, v, mine);
+await h.callWS({ type: 'frontend/set_user_data', key, value: next });
+const left = {};
+Object.keys(this._dirty).forEach((k) => { if (this._dirty[k] !== mine[k]) left[k] = this._dirty[k]; });
+this._dirty = left;
+this._ls('unsaved', left);
+this._prefs = Object.assign({}, next, left);
+this._ls('prefs', this._prefs);
+this._render();
+} catch (e) { /* kept on this device, and saved with the next change */ }
 }
 _loadPrefs() {
 const h = this._hass;
 if (this._prefsAsked || !h || !h.callWS) return;
 this._prefsAsked = true;
+this._dirty = Object.assign({}, this._ls('unsaved'), this._dirty);
 h.callWS({ type: 'frontend/get_user_data', key: this._prefKey() }).then((r) => {
 const v = r && r.value;
 if (v && typeof v === 'object') {
-this._prefs = this._prefsDirty ? Object.assign({}, v, this._prefs) : Object.assign({}, v);
+this._prefs = Object.assign({}, v, this._dirty);
 this._ls('prefs', this._prefs);
 } else if (!this._prefs) this._prefs = this._ls('prefs') || {};
+// anything changed here that the server never got: send it now
+if (Object.keys(this._dirty).length) this._saveQ = (this._saveQ || Promise.resolve()).then(() => this._savePrefs());
 TILT.sync();
 // nothing picked on this device yet (cache cleared): go back to the speaker saved to the login
 const sp = this._prefs[this._spkKey()];
@@ -1214,6 +1284,9 @@ _shineOn() { return !!this._pref('shine'); }
 _shine(x, y) {
 const el = this._el;
 if (!el || !el.sheen) return;
+// a gentle movement: about a fifth less than the full swing
+x *= 0.8;
+y *= 0.8;
 const mv = (n, t) => { n.style.transform = t; };
 const up = (v) => Math.max(0, v).toFixed(2);
 // body: the reflection tips and slides, and two streaks cross it at different speeds
@@ -1233,7 +1306,7 @@ mv(el.glare, `translate3d(${(x * 22 + y * 8).toFixed(2)}%,0,0)`);
 async _toggleShine() {
 if (this._pref('shine')) { this._setPref('shine', false); TILT.sync(); return; }
 // browsers hide the sensor completely on a plain http address, even on a phone that has one
-if (!window.isSecureContext) { this._toast('Needs a secure https address', 3000); return; }
+if (!window.isSecureContext) { this._push('secure'); return; }
 if (!TILT.has()) { this._toast('No tilt sensor here', 2200); return; }
 if (calm()) { this._toast('Turn off Reduce Motion first', 3000); return; }
 // ask first, while this is still the tap itself
@@ -1244,6 +1317,38 @@ TILT.sync();
 this._render();
 const was = TILT.base;
 setTimeout(() => { if (this._pref('shine') && TILT.on && !TILT.base && !was) this._toast('No tilt sensor found', 2500); }, 1500);
+}
+// this page at Home Assistant's own secure address, if it has one
+_findSecure() {
+if (this._secure || !this._hass || !this._hass.callWS) return;
+const path = window.location.pathname;
+if (window.location.protocol === 'https:') { this._secure = { url: window.location.origin + path }; return; }
+this._secure = { busy: true };
+this._hass.callWS({ type: 'network/url' }).then((u) => {
+const hit = [u && u.external, u && u.cloud, u && u.internal].find((x) => /^https:\/\//i.test(String(x || '')));
+this._secure = { url: hit ? String(hit).replace(/\/+$/, '') + path : '' };
+}).catch(() => { this._secure = { url: '' }; }).finally(() => this._render());
+}
+_openSecure() {
+const u = this._secure && this._secure.url;
+if (!u) return;
+try { window.open(u, '_blank', 'noopener,noreferrer'); } catch (e) { this._toast("Couldn't open it", 2000); }
+}
+_copy(text) {
+const done = (ok) => this._toast(ok ? 'Copied' : "Couldn't copy it", 1500);
+if (window.isSecureContext && navigator.clipboard) { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); return; }
+// plain http pages have no clipboard: the older way still works from a tap
+const t = document.createElement('textarea');
+t.value = text;
+t.setAttribute('readonly', '');
+t.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px';
+document.body.appendChild(t);
+t.select();
+t.setSelectionRange(0, text.length);
+let ok = false;
+try { ok = document.execCommand('copy'); } catch (e) { /* ignore */ }
+t.remove();
+done(ok);
 }
 _ctlOn() { const v = this._pref('controls'); return v === undefined ? !!this._config.controls : !!v; }
 
@@ -1742,6 +1847,8 @@ this._svc('media_player', 'repeat_set', { repeat: { off: 'all', all: 'one', one:
 }
 _setPlayer(e, fromMenu) {
 // the speaker just left: pressing play on a new speaker with nothing on it brings its music along
+this._volSend();
+this._seekDrop();
 const was = this._player;
 const to = e === DEV_ID ? DEV.entity : e;
 if (was && was !== to && this._hasMedia(this._hass.states[was])) this._from2 = was;
@@ -1757,7 +1864,7 @@ this._seekLocal = null;
 this._mode = 'volume';
 if (fromMenu) {
 if (this._hasMedia()) this._showNP();
-else this._stack = [{ id: 'main', sel: 3 }];
+else this._stack = [{ id: 'main', sel: Math.max(0, this._menu('main').items.findIndex((i) => i.push === 'speakers')) }];
 }
 this._render();
 }
@@ -1781,10 +1888,15 @@ this._volLocal = v;
 this._volUntil = Date.now() + 2500;
 this._volPending = v;
 if (this._volTimer) return;
-this._volTimer = setTimeout(() => {
+this._volFor = this._player;
+this._volTimer = setTimeout(() => this._volSend(), 140);
+}
+// send it to the speaker it was turned on, even if another has been picked since
+_volSend() {
+if (!this._volTimer) return;
+clearTimeout(this._volTimer);
 this._volTimer = null;
-this._svc('media_player', 'volume_set', { volume_level: this._volPending });
-}, 140);
+this._svc('media_player', 'volume_set', { volume_level: this._volPending }, this._volFor);
 }
 _canSeek(st = this._state()) {
 if (!this._ok(st)) return false;
@@ -1807,11 +1919,36 @@ const p = Math.max(0, Math.min(dur - 1, (this._seekLocal !== null ? this._seekLo
 this._seekLocal = p;
 this._modeTouch();
 clearTimeout(this._seekTimer);
+clearTimeout(this._seekClr);
+// remember which speaker and song this is for: never move a different one
+const e = this._player, id = st.attributes.media_content_id;
 this._seekTimer = setTimeout(() => {
-this._svc('media_player', 'media_seek', { seek_position: Math.round(p) });
-setTimeout(() => { this._seekLocal = null; }, 1500);
+const now = this._hass.states[e];
+if (this._player !== e || !now || now.attributes.media_content_id !== id) { this._seekDrop(); return; }
+this._svc('media_player', 'media_seek', { seek_position: Math.round(p) }, e);
+this._seekClr = setTimeout(() => { this._seekLocal = null; this._render(); }, 1500);
 }, 450);
 this._render();
+}
+// forget a scrub that has not been sent yet
+_seekDrop() {
+clearTimeout(this._seekTimer);
+clearTimeout(this._seekClr);
+this._seekLocal = null;
+this._mode = 'volume';
+}
+// holding the forward or back button: move through the song, faster the longer it is held
+_windStart(dir) {
+let n = 0;
+this._mode = 'seek';
+this._clickSound();
+const go = () => { n += 1; this._seekBy(dir * (n > 24 ? 10 : n > 10 ? 5 : 2)); };
+go();
+this._wind = setInterval(go, 200);
+}
+_windStop() {
+clearInterval(this._wind);
+this._wind = 0;
 }
 _modeTouch() {
 clearTimeout(this._modeTimer);
@@ -1906,18 +2043,18 @@ return { title: 'Pip Player', items: [
 }
 if (id === 'playlists') {
 const c = this._need('playlists', 'music_assistant');
-return { title: 'Playlists', items: listOr(c, 'playlists', 'music_assistant', (it) => ({ label: it.title, push: 'pl:' + it.id })) };
+return { title: 'Playlists', items: listOr(c, 'playlists', 'music_assistant', (it) => ({ label: it.title, push: 'pl:' + it.id, play: () => this._playPlaylist(it.id, false) })) };
 }
 if (id.startsWith('pl:') || id.startsWith('al:')) {
 const pid = id.slice(3);
 const album = id.startsWith('al:');
 const type = album ? 'album' : this._plType(pid);
 const c = this._need(pid, type);
-const head = [
+const head = c && c.items && !c.items.length ? [] : [
 { label: 'Play All', act: () => this._playPlaylist(pid, false) },
 { label: 'Shuffle All', act: () => this._playPlaylist(pid, true) },
 ].concat(album ? [] : [{ label: 'Search this playlist', push: 'ps:' + pid }]);
-return { title: this._title(pid) || (album ? 'Album' : 'Playlist'), items: head.concat(listOr(c, pid, type, (it, i) => ({ label: it.title, act: () => this._playTrack(pid, i) }))) };
+return { title: this._title(pid) || (album ? 'Album' : 'Playlist'), items: head.concat(listOr(c, pid, type, (it, i) => ({ label: it.title, act: () => this._playTrack(pid, i), play: () => this._startTrack(pid, i) }))) };
 }
 if (id === 'search') {
 const q = (this._top().q || '').trim();
@@ -1930,7 +2067,7 @@ if (c.error && !c.res) return { title: 'Search', items: [{ label: "Couldn't sear
 const r = c.res;
 const key = 'q:' + q.toLowerCase();
 const items = [];
-if (r.tracks.length) { items.push(hd('Songs')); r.tracks.forEach((t, i) => items.push({ label: t.name, val: t.artist, act: () => this._playTrack(key, i) })); }
+if (r.tracks.length) { items.push(hd('Songs')); r.tracks.forEach((t, i) => items.push({ label: t.name, val: t.artist, act: () => this._playTrack(key, i), play: () => this._startTrack(key, i) })); }
 if (r.artists.length) { items.push(hd('Artists')); r.artists.forEach((x) => items.push({ label: x.name, push: 'ar:' + x.uri })); }
 if (r.albums.length) { items.push(hd('Albums')); r.albums.forEach((x) => items.push({ label: x.name, val: x.artist, push: 'al:' + x.uri })); }
 if (r.playlists.length) { items.push(hd('Playlists')); r.playlists.forEach((x) => items.push({ label: x.name, push: 'pl:' + x.uri })); }
@@ -1946,7 +2083,7 @@ if (!c || !c.items) return { title, items: [c && c.error ? { label: "Couldn't lo
 const words = norm(this._top().q).split(' ').filter(Boolean);
 if (!words.length) return { title, items: [info('Type to search ' + c.items.length + ' songs.'), info('Or tap the mic on the keyboard.')] };
 const hits = [];
-c.items.forEach((t, i) => { const s = norm(t.title); if (words.every((w) => s.includes(w))) hits.push({ label: t.title, act: () => this._playTrack(pid, i) }); });
+c.items.forEach((t, i) => { const s = norm(t.title); if (words.every((w) => s.includes(w))) hits.push({ label: t.title, act: () => this._playTrack(pid, i), play: () => this._startTrack(pid, i) }); });
 return { title, items: hits.length ? hits.slice(0, 300) : [info('No matching songs.')] };
 }
 if (id.startsWith('ar:')) {
@@ -1961,14 +2098,14 @@ const items = [
 if (c.loading && !c.items) items.push({ label: 'Loading…', dis: true });
 else if (c.error && !c.items) items.push({ label: "Couldn't load – try again", act: () => { delete this._cache[id]; this._render(); } });
 else {
-if (c.items.length) { items.push(hd('Songs')); c.items.forEach((t, i) => items.push({ label: t.name, act: () => this._playTrack(id, i) })); }
+if (c.items.length) { items.push(hd('Songs')); c.items.forEach((t, i) => items.push({ label: t.name, act: () => this._playTrack(id, i), play: () => this._startTrack(id, i) })); }
 if (c.albums.length) { items.push(hd('Albums')); c.albums.forEach((x) => { this._names[x.uri] = x.name; items.push({ label: x.name, push: 'al:' + x.uri }); }); }
 }
 return { title: name, items };
 }
 if (id === 'radio') {
 const c = this._need('radio', 'music_assistant');
-return { title: 'Radio', items: listOr(c, 'radio', 'music_assistant', (it) => ({ label: it.title, val: a.media_content_id === it.id ? '♪' : '', act: () => this._play(it.id) })) };
+return { title: 'Radio', items: listOr(c, 'radio', 'music_assistant', (it) => ({ label: it.title, val: a.media_content_id === it.id ? '♪' : '', act: () => this._play(it.id), play: () => this._play(it.id) })) };
 }
 if (id === 'speakers') {
 return { title: 'Speakers', items: this._players().map((p) => ({
@@ -2040,14 +2177,112 @@ return { title: 'Settings', items: [
 { label: 'Motion shine', val: this._pref('shine') ? 'On' : 'Off', act: () => this._toggleShine() },
 { label: 'Controls panel', val: this._ctlOn() ? 'On' : 'Off', act: () => this._setPref('controls', !this._ctlOn()) },
 ...(this._isAdmin() ? [{ label: 'Add Bluetooth speaker', push: 'bt' }] : []),
+{ label: 'Add to Home Screen', push: 'home' },
+{ label: 'Help', push: 'help' },
 { label: 'About', push: 'about' },
 { label: 'Version', val: VERSION + (BUILD ? ' ' + BUILD : ''), push: 'ver' },
 ] };
+}
+if (id === 'secure' || id === 'home') {
+this._findSecure();
+const sec = this._secure || {};
+const txt = (label) => ({ label, info: true, txt: true });
+const hd = (label) => ({ label, info: true, hd: true });
+const open = { label: inApp() ? 'Open in browser' : 'Open secure page', act: () => this._openSecure() };
+if (id === 'secure') {
+const back = { label: 'Not now', act: () => { if (this._top().id === 'secure') this._stack.pop(); } };
+if (sec.busy) return { title: 'Motion shine', items: [txt('Looking for your secure address…')] };
+if (!sec.url) return { title: 'Motion shine', items: [txt('Phones only share their tilt sensor with secure (https) pages, and your Home Assistant has no https address set up yet.'), txt('Everything else works as normal without it.'), { label: 'OK', act: back.act }] };
+return { title: 'Motion shine', items: [
+txt('Phones only share their tilt sensor with secure (https) pages. This one isn’t.'),
+open, back,
+txt('It opens Pip Player in your web browser at your secure address. Sign in if asked, then turn Motion shine on there.'),
+] };
+}
+const path = window.location.pathname;
+const title = 'Add to Home Screen';
+if (navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches && !inApp())) return { title, items: [txt('You’re already using Pip Player from your home screen.')] };
+if (inApp() && isAndroid()) return { title, items: [
+txt('1. Open the Home Assistant app’s Settings and choose Companion app.'), txt('2. Choose Manage shortcuts.'), txt('3. Under Pinned shortcuts, name it Pip Player and paste this page’s address:'),
+{ label: 'Copy address', act: () => this._copy(path) }, txt(path), txt('4. Add it. The icon appears on your home screen.'),
+] };
+if (inApp()) return { title, items: [
+...(sec.busy ? [txt('Looking for your secure address…')] : sec.url ? [hd('With the Pip Player icon'), txt('1. Open Pip Player in your browser, and sign in if asked.'), open, txt('2. There, open Settings, Add to Home Screen again and follow the steps. Motion shine works this way too.')] : []),
+hd('Or open it in this app'),
+txt('1. Copy this address:'), { label: 'Copy address', act: () => this._copy('homeassistant://navigate' + path) },
+txt('2. In the Shortcuts app, make a new shortcut with the action Open URLs, and paste it in.'), txt('3. Open the shortcut’s menu and choose Add to Home Screen.'),
+] };
+const why = window.isSecureContext ? [] : sec.url ? [txt('Best done from your secure address, so the icon works away from home too.'), open] : [];
+if (isApple()) return { title, items: [...why, txt('1. Keep this page showing.'), txt('2. Tap your browser’s Share button. If you can’t see it, tap ••• first.'), txt('3. Choose Add to Home Screen, then Add.'), txt('The first time you open it, you may need to sign in again.')] };
+if (isAndroid()) return { title, items: [...why, txt('1. Keep this page showing.'), txt('2. Open your browser’s menu.'), txt('3. Choose Add to Home screen, then Add.')] };
+return { title, items: [txt('Open Pip Player on your phone or tablet, then come back to this page there for the steps.')] };
+}
+if (id === 'help') return { title: 'Help', items: this._help().map(([k, t]) => ({ label: t, push: 'help:' + k })) };
+if (id.startsWith('help:')) {
+const pg = this._help().find((x) => x[0] === id.slice(5));
+return { title: pg ? pg[1] : 'Help', read: true, items: (pg ? pg[2] : []).map((t) => (t[0] === '#' ? { label: t.slice(1), info: true, hd: true } : { label: t, info: true, txt: true })) };
 }
 if (id === 'finish') {
 return { title: 'Finish', items: FINISHES.map(([v, label]) => ({ label, val: this._finish() === v ? '✓' : '', act: () => { this._setPref('finish', v); TILT.sync(); } })) };
 }
 return { title: '', items: [] };
+}
+// every help page: [key, title, lines]; a line starting with # is a heading
+_help() {
+const shared = !!this._config.lock_entity;
+const off = !!this._config.exit_button;
+return [
+['start', 'Getting started', [
+'Turn this page with the wheel. Press MENU to go back.',
+'#Play something in five steps', '1. Press MENU until you see the Pip Player menu.', '2. Turn the wheel to Speakers, press the centre button, and pick where the music should play.', '3. Go back with MENU and open Playlists.', '4. Turn to a playlist, press the centre button, then choose Play All.', '5. Turn the wheel to set the volume.',
+'#Good to know', 'You can also tap any line on the screen instead of using the wheel.']],
+['wheel', 'The wheel and buttons', [
+'#Turn the wheel', 'In a menu: moves up and down. Keep spinning fast in a long list and it speeds up.', 'On Now Playing: changes the volume.',
+'#Centre button', 'In a menu: chooses the highlighted line.', 'On Now Playing: switches the wheel to finding your place in the song. Press again for volume.', 'Hold for 3 seconds: opens Settings from anywhere.',
+'#MENU', 'Press: goes back one step.', 'Hold: goes straight to the main menu.',
+'#⏭ and ⏮', 'On Now Playing: ⏭ goes to the next song. ⏮ starts this song again, or goes to the one before if you press it in the first few seconds.', 'Hold on Now Playing: fast-forward or rewind.', 'In a menu: ⏭ chooses and ⏮ goes back.',
+'#▶❚❚', 'Press: play or pause, from any screen.', 'With nothing playing: plays the highlighted playlist, song or station.'].concat(off ? ['Hold for 2 seconds: leaves the player.', '#Power button', 'The small button at the top left leaves the player. The music keeps playing.'] : [])],
+['play', 'Playing music', [
+'#Playlists', 'Play All starts at the top. Shuffle All mixes the songs up. Search this playlist finds one song in it.',
+'#One song', 'Choosing a song gets it ready and pauses anything playing. Press ▶❚❚ to start it. The rest of the list follows on.',
+'#Radio', 'Choose a station and it starts straight away. Stations are live, so you can’t move through them.',
+'#Shuffle and Repeat', 'Both are in the main menu. Press the centre button to change them. Repeat goes Off, All, One.']],
+['now', 'Now Playing', [
+'Shows the song, its picture and how far through it is.',
+'Turn the wheel for volume. Turning it also switches the sound back on if it was muted.',
+'Press the centre button and the bar turns orange: now the wheel moves through the song. It goes back to volume after 4 seconds.',
+'Tap the screen to play or pause.']],
+['search', 'Search', [
+'Open Search and type a song, artist or album. Two letters are enough to start.',
+'To say it instead, tap the microphone on your phone’s keyboard.',
+'Turn the wheel to go through the results. Press the centre button to choose.']],
+['speakers', 'Speakers', [
+'Speakers lists every place you can play. The tick shows the one in use. Offline means it is switched off or can’t be reached.',
+'#Moving the music', 'Pick another speaker that has nothing on it, then press ▶❚❚. Your music moves there and carries on.',
+'#This device', 'Plays on the phone, tablet or computer in your hand, through its own speaker or headphones.',
+'#In use message', 'Some music services only play on one speaker at a time. Choose Play here to stop the other one, or Move it here to bring its song over.']],
+['hold', 'The Hold switch', shared ? [
+'The switch at the top right is the admin lock. Only admins can move it.',
+'When it is on, a padlock shows. Everyone else can look around, but can’t play, skip or change the volume from this player.',
+'It locks this player, not the speakers. Other apps can still control them.'] : [
+'Slide the switch at the top right to lock the wheel and buttons, so nothing gets pressed by accident. Slide it back to unlock.',
+'The music keeps playing while Hold is on.']],
+['symbols', 'Symbols on the screen', [
+'The top line of the screen shows:',
+'▶ playing. ❚❚ paused.', 'Crossed-out speaker: muted.', 'Crossed arrows: shuffle is on.', 'Arrows in a loop: repeat is on. With a 1, it repeats one song.', 'Padlock: Hold is on.', 'Arrow at the end of a line: it opens another menu.', '♪ the station playing now.']],
+['set', 'Settings explained', [
+'Your settings are saved to your login, so they are the same next time.',
+'#Clicker', 'The click sound as you turn and press.', '#Finish', 'The colour of your player. Classic silver and Classic black are the originals.',
+'#Motion shine', 'Tilt your phone and the light moves across the player. It needs a secure (https) address, and offers to open yours if you aren’t on it. Reduce Motion must be off on your phone.',
+'#Controls panel', 'Adds ordinary lists and buttons under the player.'].concat(this._isAdmin() ? ['#Add Bluetooth speaker', 'Opens your Bluetooth app so you can pair one. Admins only.'] : []).concat(['#Add to Home Screen', 'Steps for putting a Pip Player icon on your phone or tablet.', '#About and Version', 'Who made Pip Player, and what is new.'])],
+['fix', 'If something’s wrong', [
+'#No sound', 'Check the right speaker is ticked in Speakers, turn the wheel up, and check Mute is off in the main menu.',
+'#Buttons do nothing', 'Look for a padlock on the screen. If you see one, Hold is on.',
+'#Speaker offline', 'Check it is switched on and on the same network, then pick it again.',
+'#Starting… stays up', 'The music service is slow to answer. Give it a few seconds before pressing again.',
+'#No click sound', 'Phones stay silent until your first touch. Check Clicker is on, and that your phone isn’t on silent.',
+'#Still stuck', 'Close the app fully and open it again. To report a fault, use the GitHub link in About.']],
+];
 }
 _activate(i) {
 const top = this._top();
@@ -2080,13 +2315,24 @@ if (mm.read) { this._el.list.scrollTop += dir * Math.max(30, this._el.list.clien
 const items = mm.items;
 const n = items.length;
 if (!n) return;
+// spin fast and long lists speed up, more the longer you keep going; slow down and it is one row a click
 const now = Date.now();
-const gap = now - (this._lastTick || 0);
-this._lastTick = now;
-const mult = n > 20 && gap >= 8 && gap < 30 ? 3 : n > 20 && gap >= 8 && gap < 50 ? 2 : 1;
+if (this._tdir !== dir) { this._tks = []; this._fast = 0; this._tdir = dir; }
+this._tks = (this._tks || []).filter((t) => now - t < 250);
+this._tks.push(now);
+this._fast = n > 20 && this._tks.length >= 6 ? (this._fast || 0) + 1 : 0;
+const cap = n > 1000 ? 24 : n > 300 ? 12 : n > 60 ? 5 : 3;
+const mult = this._fast ? Math.min(cap, 2 + Math.floor(this._fast / 8)) : 1;
 let s = Math.max(0, Math.min(n - 1, (top.sel || 0) + dir * mult));
 while (items[s] && items[s].info && s + dir >= 0 && s + dir < n) s += dir;
 if (items[s] && items[s].info) s = top.sel || 0;
+// no more lines to choose this way, but more to read: scroll to it
+if (s === (top.sel || 0)) {
+const l = this._el.list, was = l.scrollTop;
+l.scrollTop += dir * Math.max(30, l.clientHeight * 0.3);
+if (Math.abs(l.scrollTop - was) > 1) this._clickSound();
+return;
+}
 if (s !== top.sel) { top.sel = s; this._clickSound(); this._scrollSel = true; this._render(); }
 }
 _press(zone, clicked) {
@@ -2110,7 +2356,11 @@ const dir = zone === 'next' ? 1 : -1;
 if (this._staged) this._moveStaged(dir);
 else this._skip(dir);
 } else if (zone === 'play') {
-if (this._staged) { const sg = this._staged; this._staged = null; this._startTrack(sg.pid, sg.i); }
+const now = this._state();
+const idle = !now || !['playing', 'paused', 'buffering'].includes(now.state);
+const pick = inMenu && idle && !this._staged ? this._menu(top.id).items[top.sel || 0] : null;
+if (pick && pick.play) pick.play();
+else if (this._staged) { const sg = this._staged; this._staged = null; this._startTrack(sg.pid, sg.i); }
 else this._svc('media_player', 'media_play_pause');
 }
 else if (zone === 'center') {
@@ -2149,15 +2399,23 @@ if (this._blocked()) return this._held();
 const e = this._player;
 const st = this._state();
 if (!this._ok(st)) return this._toast(this._offMsg());
-if (this._skipping) return;
+this._seekDrop();
+// pressed again while the last one is still going through: count it, don't lose it
+if (this._skipping) { this._skipMore = Math.max(-20, Math.min(20, (this._skipMore || 0) + dir)); return; }
 this._skipping = true;
+this._skipMore = 0;
 const a = st.attributes;
 const wasPlaying = st.state === 'playing';
 // only the paused case needs muting, to hide the moment the speaker starts the new song
 const canMute = !wasPlaying && ((a.supported_features || 0) & 8) === 8 && !a.is_volume_muted;
 try {
 if (canMute) await this._quiet('volume_mute', { is_volume_muted: true }, e);
-const ok = await this._quiet(dir > 0 ? 'media_next_track' : 'media_previous_track', {}, e);
+let ok = await this._quiet(dir > 0 ? 'media_next_track' : 'media_previous_track', {}, e);
+while (ok && this._skipMore && this._player === e) {
+const d = Math.sign(this._skipMore);
+this._skipMore -= d;
+ok = await this._quiet(d > 0 ? 'media_next_track' : 'media_previous_track', {}, e);
+}
 if (!ok) {
 // the song may already have moved on, so after stopping the other speaker just ask for play
 const err = this._qErr;
@@ -2343,6 +2601,13 @@ const d = { id: e.pointerId, last: a, acc: 0, start: a, armed: false, ticked: fa
 this._drag = d;
 // hold MENU to jump straight back to the main menu
 if (this._zone(a) === 'menu') d.lp = setTimeout(() => { if (this._drag === d && !d.armed) { d.long = true; this._home(); } }, 650);
+// hold forward or back on Now Playing to move through the song
+const z = this._zone(a);
+if ((z === 'next' || z === 'prev') && this._top().id === 'np' && !this._staged && !this._blocked() && this._canSeek()) {
+d.lp = setTimeout(() => { if (this._drag === d && !d.armed) { d.long = true; this._windStart(z === 'next' ? 1 : -1); } }, 600);
+}
+// hold play/pause to leave the player, like switching it off
+if (z === 'play' && this._config.exit_button) d.lp = setTimeout(() => { if (this._drag === d && !d.armed) { d.long = true; this._clickSound(); this._exit(); } }, 2000);
 try { w.setPointerCapture(e.pointerId); } catch (_) { /* ignore */ }
 e.preventDefault();
 });
@@ -2356,6 +2621,7 @@ if (da < -180) da += 360;
 d.last = a;
 d.acc += da;
 e.preventDefault();
+if (d.long) return;
 // dead zone: a press with a wobbly finger must not count as turning
 if (!d.armed) { if (Math.abs(d.acc) < 9) return; d.armed = true; clearTimeout(d.lp); }
 const STEP = 12;
@@ -2367,6 +2633,7 @@ const d = this._drag;
 if (!d || d.id !== e.pointerId) return;
 this._drag = null;
 clearTimeout(d.lp);
+this._windStop();
 if (e.type === 'pointerup' && !d.armed && !d.long) this._press(this._zone(d.start));
 };
 w.addEventListener('pointerup', end);
@@ -2670,6 +2937,7 @@ el.hold.title = this._config.lock_entity
 : 'Hold';
 const top = this._top();
 const onNP = top.id === 'np';
+if (!inApp()) homePage(top.id === 'home');
 const srch = this._isSearch(top.id);
 el.view.classList.toggle('searching', srch);
 if (srch) {
@@ -2691,6 +2959,15 @@ if (this._holdOn()) r += ic(P.lock);
 this._setHTML(el.hdrR, r);
 
 // body view
+const depth = this._stack.length;
+const moved = el._topId !== undefined && el._topId !== top.id;
+const way = depth >= (el._depth || 0) ? 1 : -1;
+el._topId = top.id;
+el._depth = depth;
+if (moved && !srch && !calm() && !document.hidden) {
+const pane = onNP ? el.np : el.list;
+if (pane.animate) pane.animate([{ transform: `translateX(${way * 34}%)`, opacity: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 170, easing: 'ease-out' });
+}
 el.list.style.display = onNP ? 'none' : '';
 el.np.style.display = onNP ? '' : 'none';
 if (onNP) this._drawNP(cur, st, a, ok);
@@ -2703,10 +2980,16 @@ const el = this._el;
 const m = this._menu(top.id);
 if (top.sel >= m.items.length) top.sel = Math.max(0, m.items.length - 1);
 if (m.items[top.sel] && m.items[top.sel].info) { const j = m.items.findIndex((x) => !x.info); if (j >= 0) top.sel = j; }
-const html = m.items.map((it, i) => `<div class="row${i === top.sel ? ' sel' : ''}${it.dis ? ' dis' : ''}${it.info ? ' info' : ''}${it.hd ? ' hd' : ''}${it.txt ? ' txt' : ''}${it.logo ? ' logo' : ''}" data-i="${i}" role="option" aria-selected="${i === top.sel}">${it.logo ? `<img class="l-ch" src="${IMG.ch}" alt=""><img class="l-tx" src="${IMG.tx}" alt="Pip Player">` : `<span class="lbl">${esc(it.label)}</span>`}${it.val ? `<span class="val">${esc(it.val)}</span>` : ''}${it.push ? ic(P.chevron) : ''}</div>`).join('');
+const html = m.items.map((it, i) => `<div class="row${it.dis ? ' dis' : ''}${it.info ? ' info' : ''}${it.hd ? ' hd' : ''}${it.txt ? ' txt' : ''}${it.logo ? ' logo' : ''}" data-i="${i}" role="option" aria-selected="false">${it.logo ? `<img class="l-ch" src="${IMG.ch}" alt=""><img class="l-tx" src="${IMG.tx}" alt="Pip Player">` : `<span class="lbl">${it.info ? signs(esc(it.label)) : esc(it.label)}</span>`}${it.val ? `<span class="val">${esc(it.val)}</span>` : ''}${it.push ? ic(P.chevron) : ''}</div>`).join('');
 const changedMenu = el.list._menuId !== top.id;
 el.list._menuId = top.id;
 this._setHTML(el.list, html);
+const on = el.list.children[top.sel] || null;
+if (el.list._on !== on) {
+if (el.list._on) { el.list._on.classList.remove('sel'); el.list._on.setAttribute('aria-selected', 'false'); }
+if (on) { on.classList.add('sel'); on.setAttribute('aria-selected', 'true'); }
+el.list._on = on;
+}
 if (changedMenu) el.list.scrollTop = 0;
 if (this._scrollSel || changedMenu) {
 this._scrollSel = false;
